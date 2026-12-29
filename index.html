@@ -87,13 +87,13 @@
   <!-- LOGIN POR PIN -->
   <div id="login-screen" class="min-h-screen flex items-center justify-center p-4" style="background:linear-gradient(135deg,#0b1d14 0%,#143827 55%,#1f5139 100%);">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-7 border border-[#dce3de]">
-      <div class="flex justify-center mb-6">
+      <div class="flex flex-col items-center justify-center mb-6">
         <img id="login-logo-img"
-          src="https://supermercadobora.github.io/catalogo-bora/logo_bora.png"
-          alt="Bora"
+          src="https://supermercadobora.github.io/catalogo-bora/logo_b.png"
+          alt="B"
           onerror="this.style.display='none'; document.getElementById('login-logo-fallback').classList.remove('hidden');"
-          class="h-16 w-auto object-contain" />
-        <div id="login-logo-fallback" class="hidden px-6 py-3 rounded-2xl bg-[#143827] text-[#f4f1ea] font-extrabold text-2xl shadow-md">BORA</div>
+          class="w-16 h-16 rounded-2xl object-cover border border-[#143827]/20 shadow-md" />
+        <div id="login-logo-fallback" class="hidden w-16 h-16 rounded-2xl bg-[#143827] text-[#f4f1ea] flex items-center justify-center font-extrabold text-3xl shadow-md">B</div>
       </div>
 
       <label class="block text-xs font-semibold text-[#5a6b62] uppercase tracking-wider mb-1">Usuario</label>
@@ -127,13 +127,13 @@
   <div id="app-shell" class="hidden min-h-screen flex flex-col">
     <header class="sticky top-0 z-30 bg-white border-b border-[#dce3de] px-3 py-1.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <button id="btn-go-home" type="button" class="flex items-center gap-2 px-2 py-1 rounded-xl hover:bg-[#f3f5f3] transition" title="Volver al Inicio">
+        <button id="btn-go-home" type="button" class="flex items-center gap-2 px-1.5 py-1 rounded-xl hover:bg-[#f3f5f3] transition" title="Volver al Inicio">
           <img id="header-logo-img"
-            src="https://supermercadobora.github.io/catalogo-bora/logo_bora.png"
-            alt="Bora"
+            src="https://supermercadobora.github.io/catalogo-bora/logo_b.png"
+            alt="B"
             onerror="this.style.display='none'; document.getElementById('header-logo-fallback').classList.remove('hidden');"
-            class="h-7 w-auto object-contain" />
-          <span id="header-logo-fallback" class="hidden font-extrabold text-sm text-[#143827]">BORA</span>
+            class="w-7 h-7 rounded-lg object-cover border border-[#143827]/20" />
+          <span id="header-logo-fallback" class="hidden w-7 h-7 rounded-lg bg-[#143827] text-[#f4f1ea] flex items-center justify-center font-extrabold text-sm">B</span>
         </button>
         <span id="role-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#143827]/10 text-[#143827] whitespace-nowrap">ADMIN</span>
         <span id="user-subtitle" class="text-[11px] text-[#5a6b62] truncate hidden sm:inline">Usuario: justen • Turno: Cerrado</span>
@@ -445,7 +445,7 @@
     const ITBIS_RATE = 0.18;
     const PAYMENT_METHODS = ['EFECTIVO', 'TRANSFERENCIA', 'BONO', 'CREDITO', 'OTRO'];
     const LOGO_B_URL = 'https://supermercadobora.github.io/catalogo-bora/logo_b.png';
-    const LOGO_BANNER_URL = 'https://supermercadobora.github.io/catalogo-bora/logo_bora.png';
+    const LOGO_BANNER_URL = LOGO_B_URL;
 
     const DEFAULT_USERS = [
       { id_usuario: 'USR-1', nombre: 'justen', rol: 'ADMIN', pin: '4495', activo: 'SI' },
@@ -515,7 +515,7 @@
       });
     }
     function idbSet(k, v) { return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put({ key: k, value: v }); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
-    function idbGet(k) { return new Promise((res, rej) => { const tx = db.transaction('kv', 'readonly'); const r = tx.objectStore('kv').get(k); r.onsuccess = () => res(r.result ? r.result.value : null); r.onerror = () => rej(r.error); }); }
+    function idbGet(k) { return new Promise((res, rej) => { const tx = db.transaction('kv', 'readonly'); const r = tx.objectStore('kv').get(k); r.onsuccess = () => res(r.result ? r.result.value : null); r.onerror = () => rej(tx.error); }); }
     async function persistAll() { await idbSet('products', state.products); await idbSet('clients', state.clients); await idbSet('users', state.users); await idbSet('queue', state.queue); updateQueueBadge(); }
     function updateQueueBadge() { const b = document.getElementById('queue-count'); if (b) b.textContent = Object.values(state.queue).reduce((a, x) => a + (Array.isArray(x) ? x.length : 0), 0); }
 
@@ -692,7 +692,7 @@
       const { venta, itbis, paid, change } = data;
       const area = document.getElementById('print-area');
       area.className = `ticket-preview p-4 rounded-xl text-xs leading-relaxed mx-auto ${state.ticketWidth === '58mm' ? 'max-w-[230px]' : 'max-w-[310px]'}`;
-      area.innerHTML = `<div class="text-center border-b border-dashed border-slate-400 pb-2 mb-2"><img src="${LOGO_BANNER_URL}" onerror="this.style.display='none'" style="max-height:46px;margin:0 auto 4px;" /><div class="font-bold text-sm">BORA POS</div><div>Ticket: ${venta.id_venta}</div><div>${new Date(venta.fecha_hora).toLocaleString('es-DO')}</div></div>${venta.detalles.map(d => `<div class="flex justify-between"><span>${d.cantidad}x ${d.nombre}</span><span>${fmtRD(d.subtotal_linea)}</span></div>`).join('')}<div class="border-t border-dashed border-slate-400 mt-2 pt-2 space-y-0.5"><div class="flex justify-between"><span>Subtotal:</span><span>${fmtRD(venta.subtotal)}</span></div><div class="flex justify-between"><span>ITBIS:</span><span>${fmtRD(itbis)}</span></div><div class="flex justify-between"><span>Descuento:</span><span>-${fmtRD(venta.descuento)}</span></div><div class="flex justify-between font-bold text-sm"><span>TOTAL:</span><span>${fmtRD(venta.total)}</span></div><div class="flex justify-between"><span>Pagado:</span><span>${fmtRD(paid)}</span></div><div class="flex justify-between"><span>Cambio:</span><span>${fmtRD(change)}</span></div></div><div class="text-center mt-3 text-[11px]">¡Gracias por su compra!</div>`;
+      area.innerHTML = `<div class="text-center border-b border-dashed border-slate-400 pb-2 mb-2"><div class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#143827] text-white font-extrabold text-sm mb-1">B</div><div class="font-bold text-sm">BORA POS</div><div>Ticket: ${venta.id_venta}</div><div>${new Date(venta.fecha_hora).toLocaleString('es-DO')}</div></div>${venta.detalles.map(d => `<div class="flex justify-between"><span>${d.cantidad}x ${d.nombre}</span><span>${fmtRD(d.subtotal_linea)}</span></div>`).join('')}<div class="border-t border-dashed border-slate-400 mt-2 pt-2 space-y-0.5"><div class="flex justify-between"><span>Subtotal:</span><span>${fmtRD(venta.subtotal)}</span></div><div class="flex justify-between"><span>ITBIS:</span><span>${fmtRD(itbis)}</span></div><div class="flex justify-between"><span>Descuento:</span><span>-${fmtRD(venta.descuento)}</span></div><div class="flex justify-between font-bold text-sm"><span>TOTAL:</span><span>${fmtRD(venta.total)}</span></div><div class="flex justify-between"><span>Pagado:</span><span>${fmtRD(paid)}</span></div><div class="flex justify-between"><span>Cambio:</span><span>${fmtRD(change)}</span></div></div><div class="text-center mt-3 text-[11px]">¡Gracias por su compra!</div>`;
       document.getElementById('ticket-modal').classList.remove('hidden');
     }
 
