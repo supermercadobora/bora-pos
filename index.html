@@ -39,8 +39,18 @@
       align-items: start;
     }
 
+    .ticket-panel {
+      position: sticky;
+      top: 56px;
+      height: calc(100vh - 76px);
+      min-height: 520px;
+      max-height: 760px;
+      overflow: hidden;
+    }
+
     @media (max-width: 680px) {
       .pos-layout { grid-template-columns: 1fr; }
+      .ticket-panel { position: static; height: auto; max-height: none; overflow: visible; }
     }
 
     @keyframes scanPop {
@@ -197,8 +207,8 @@
 
       <!-- 1. CAJA / POS -->
       <section id="tab-caja" class="tab-panel hidden pos-layout">
-        <div class="bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm">
-          <div class="flex flex-col sm:flex-row gap-2.5 mb-3">
+        <div class="bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm flex flex-col h-[calc(100vh-76px)] min-h-[520px] max-h-[760px]">
+          <div class="flex flex-col sm:flex-row gap-2.5 mb-3 shrink-0">
             <div class="relative flex-1">
               <input id="barcode-input" type="text" autocomplete="off"
                 placeholder="Escanear código de barras (Enter agrega) o buscar por nombre / marca..."
@@ -213,68 +223,52 @@
             </button>
           </div>
 
-          <div id="category-pills" class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-3"></div>
-          <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 max-h-[68vh] overflow-y-auto pr-1"></div>
+          <div id="category-pills" class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-3 shrink-0"></div>
+          <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 flex-1 overflow-y-auto pr-1"></div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm flex flex-col gap-3 sticky top-16">
-          <div class="flex items-center justify-between border-b border-[#edf1ee] pb-2.5">
-            <div>
-              <h2 class="font-extrabold text-base text-[#0f1f17]">Ticket de Venta</h2>
-              <p class="text-[11px] text-[#5a6b62]">Cobro rápido o mixto</p>
-            </div>
-            <button id="btn-clear-cart" type="button" class="text-xs font-semibold text-[#6d283a] hover:bg-[#6d283a]/10 px-2.5 py-1 rounded-lg">Vaciar</button>
-          </div>
-
-          <!-- Buscador de cliente en la misma fila con Limpiar -->
-          <div class="space-y-1.5">
-            <label class="block text-[11px] font-bold text-[#5a6b62] uppercase">Cliente (requerido si hay crédito)</label>
-            <div class="flex items-center gap-1.5">
-              <input id="client-search-input" type="text" autocomplete="off" list="clients-datalist"
-                placeholder="Buscar cliente por nombre o teléfono..."
-                class="flex-1 rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1f5139]" />
-              <datalist id="clients-datalist"></datalist>
-              <button id="btn-clear-client" type="button" class="px-3 py-2 rounded-xl border border-[#cbd5cf] bg-[#f4f1ea] hover:bg-[#e7e2d6] text-xs font-bold text-[#143827] whitespace-nowrap">Limpiar</button>
-            </div>
+        <div class="ticket-panel bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm flex flex-col gap-3">
+          <!-- Buscador de cliente con Limpiar (limpia cliente y productos) -->
+          <div class="flex items-center gap-1.5 shrink-0">
+            <input id="client-search-input" type="text" autocomplete="off" list="clients-datalist"
+              placeholder="Buscar cliente por nombre o teléfono..."
+              class="flex-1 rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1f5139]" />
+            <datalist id="clients-datalist"></datalist>
+            <button id="btn-clear-client" type="button" class="px-3 py-2 rounded-xl border border-[#cbd5cf] bg-[#f4f1ea] hover:bg-[#e7e2d6] text-xs font-bold text-[#143827] whitespace-nowrap">Limpiar</button>
             <select id="cart-client" class="hidden">
               <option value="">Consumidor Final / Contado</option>
             </select>
           </div>
 
-          <!-- Carrito en orden inverso (último agregado arriba) -->
-          <div id="cart-items" class="divide-y divide-[#edf1ee] max-h-60 overflow-y-auto border border-[#edf1ee] rounded-xl px-2.5 bg-[#f9faf9]">
+          <!-- Lista de productos con altura fija y scroll interno -->
+          <div id="cart-items" class="divide-y divide-[#edf1ee] flex-1 min-h-0 overflow-y-auto border border-[#edf1ee] rounded-xl px-2.5 bg-[#f9faf9]">
             <p class="text-xs text-[#5a6b62] text-center py-8">Escanea o selecciona un producto para iniciar.</p>
           </div>
 
-          <!-- Toggle de descuento -->
-          <div class="border border-[#dce3de] rounded-xl p-2.5 bg-[#f4f1ea]/60">
-            <div class="flex items-center justify-between">
-              <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-[#143827]">
-                <input id="toggle-discount" type="checkbox" class="rounded text-[#143827]" />
-                <span>Aplicar descuento</span>
-              </label>
-              <span id="discount-badge" class="text-[11px] font-bold text-[#6d283a]">RD$ 0.00</span>
+          <input id="cart-discount" type="hidden" value="0" />
+
+          <!-- Botones encima de la casilla de total -->
+          <div class="space-y-2 shrink-0">
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-preview-ticket" type="button" class="py-2.5 rounded-xl border border-[#cbd5cf] bg-white hover:bg-[#f3f5f3] font-bold text-xs text-[#0f1f17]">Vista Ticket</button>
+              <button id="btn-open-discount" type="button" class="py-2.5 rounded-xl border border-amber-400 bg-amber-50 hover:bg-amber-100 font-bold text-xs text-amber-800">Descuento</button>
             </div>
-            <div id="discount-box" class="hidden mt-2">
-              <input id="cart-discount" type="number" min="0" step="0.01" value="0" placeholder="Monto de descuento en RD$"
-                class="w-full rounded-lg border border-[#cbd5cf] px-2.5 py-1.5 text-sm font-bold bg-white" />
-            </div>
+            <button id="btn-checkout" type="button" class="w-full py-3 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-extrabold text-sm shadow-md">Cobrar Venta</button>
           </div>
 
-          <div class="bg-[#143827] text-[#f4f1ea] rounded-2xl p-3.5 space-y-1 text-sm">
-            <div class="flex justify-between text-[#d4dfd9] text-xs"><span>Subtotal</span><span id="sum-subtotal">RD$ 0.00</span></div>
-            <div class="flex justify-between text-amber-300 text-xs"><span>Descuento</span><span id="sum-discount">-RD$ 0.00</span></div>
-            <div class="flex justify-between items-baseline pt-1.5 border-t border-white/15">
-              <span class="font-bold text-sm">TOTAL A PAGAR</span>
+          <!-- Casilla limpia de Total a Pagar -->
+          <div class="bg-[#143827] text-[#f4f1ea] rounded-2xl p-3.5 shrink-0">
+            <div id="discount-summary-row" class="hidden flex justify-between text-amber-300 text-xs mb-1">
+              <span id="discount-summary-label">Descuento</span>
+              <span id="sum-discount">-RD$ 0.00</span>
+            </div>
+            <div class="flex justify-between items-baseline">
+              <div>
+                <div class="font-bold text-sm leading-tight">TOTAL A PAGAR</div>
+                <div id="items-count-label" class="text-[11px] text-[#c7d6ce]">Total de artículos: 0</div>
+              </div>
               <span id="sum-total" class="text-2xl font-extrabold text-emerald-300">RD$ 0.00</span>
             </div>
-          </div>
-
-          <input id="cart-notes" type="text" placeholder="Nota opcional del ticket..." class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-xs" />
-
-          <div class="grid grid-cols-2 gap-2">
-            <button id="btn-preview-ticket" type="button" class="py-2.5 rounded-xl border border-[#cbd5cf] bg-white hover:bg-[#f3f5f3] font-bold text-xs text-[#0f1f17]">Vista Ticket</button>
-            <button id="btn-checkout" type="button" class="py-2.5 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-extrabold text-sm shadow-md">Cobrar Venta</button>
           </div>
         </div>
       </section>
@@ -406,6 +400,36 @@
     </main>
   </div>
 
+  <!-- MODAL EDITAR DESCUENTO DE LA VENTA -->
+  <div id="discount-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-emerald-600 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center font-extrabold text-sm">%</span>
+          <h3 class="font-extrabold text-base leading-tight">EDITAR DESCUENTO<br/>DE LA VENTA</h3>
+        </div>
+        <button id="btn-close-discount" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="btn-disc-pct" type="button" class="py-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-700 font-bold text-sm">% Porcentaje</button>
+          <button id="btn-disc-fix" type="button" class="py-2.5 rounded-xl border border-[#cbd5cf] bg-white text-[#0f1f17] font-bold text-sm">$ Fijo</button>
+        </div>
+
+        <div>
+          <label id="discount-input-label" class="block text-xs font-extrabold text-[#5a6b62] uppercase mb-1.5">DESCUENTO DE LA FACTURA (%)</label>
+          <input id="discount-modal-input" type="number" min="0" step="0.01" placeholder="0"
+            class="w-full rounded-xl border border-[#cbd5cf] px-3.5 py-2.5 text-base font-bold focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+
+        <div class="flex justify-end">
+          <button id="btn-apply-discount" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow">✓ Actualizar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL VENTAS GUARDADAS -->
   <div id="held-sales-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3 max-h-[85vh] flex flex-col">
@@ -429,7 +453,10 @@
       </div>
 
       <div class="bg-[#143827] text-[#f4f1ea] rounded-2xl p-4 flex items-center justify-between">
-        <span class="text-xs font-bold uppercase text-emerald-200">Total a cobrar</span>
+        <div>
+          <span class="text-xs font-bold uppercase text-emerald-200 block">Total a cobrar</span>
+          <span id="checkout-items-label" class="text-[11px] text-emerald-100">Total de artículos: 0</span>
+        </div>
         <span id="checkout-total-label" class="text-2xl font-extrabold text-emerald-300">RD$ 0.00</span>
       </div>
 
@@ -439,6 +466,11 @@
           <button id="btn-add-payment" type="button" class="text-xs font-bold text-[#143827] hover:underline">+ Agregar pago</button>
         </div>
         <div id="payments-list" class="space-y-2 max-h-48 overflow-y-auto"></div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-[#5a6b62] mb-1">Nota del ticket (opcional)</label>
+        <input id="cart-notes" type="text" placeholder="Nota opcional del ticket..." class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-xs" />
       </div>
 
       <div class="bg-[#f4f1ea] rounded-2xl p-3 flex items-center justify-between text-sm">
@@ -623,6 +655,8 @@
       queue: { ventas: [], compras: [], ajustes_inventario: [], abonos_credito: [], cierres_caja: [], productos: [], clientes: [] },
       heldSales: JSON.parse(localStorage.getItem('BORA_HELD_SALES') || '[]'),
       cart: [], payments: [{ metodo: 'EFECTIVO', monto: 0, referencia: '' }],
+      discountType: 'pct',
+      discountValue: 0,
       selectedCategory: 'TODAS', shift: JSON.parse(localStorage.getItem('BORA_SHIFT') || 'null'), lastTicket: null
     };
 
@@ -849,9 +883,18 @@
       renderCart(); toast(`Venta rápida de ${fmtRD(precio)} agregada.`, 'success');
     }
 
+    function resetTicketState() {
+      state.cart = [];
+      state.discountType = 'pct';
+      state.discountValue = 0;
+      document.getElementById('cart-discount').value = '0';
+      document.getElementById('cart-notes').value = '';
+      clearSelectedClient();
+    }
+
     function holdCurrentSale() {
       if (!state.cart.length) return toast('No hay artículos en el ticket para guardar.', 'warn');
-      const { total } = calcCartTotals();
+      const { total, discount } = calcCartTotals();
       const clientId = document.getElementById('cart-client').value;
       const clientName = document.getElementById('client-search-input').value.trim() || 'Consumidor Final';
       state.heldSales.push({
@@ -859,17 +902,14 @@
         hora: nowISO(),
         cliente_id: clientId,
         cliente_nombre: clientName,
-        descuento: Number(document.getElementById('cart-discount').value || 0),
+        discountType: state.discountType,
+        discountValue: state.discountValue,
+        descuento: discount,
         notas: document.getElementById('cart-notes').value.trim(),
         total,
         cart: JSON.parse(JSON.stringify(state.cart))
       });
-      state.cart = [];
-      document.getElementById('cart-discount').value = '0';
-      document.getElementById('toggle-discount').checked = false;
-      document.getElementById('discount-box').classList.add('hidden');
-      document.getElementById('cart-notes').value = '';
-      clearSelectedClient();
+      resetTicketState();
       persistAll();
       renderCart();
       toast('Venta guardada en espera.', 'success');
@@ -903,10 +943,8 @@
       state.cart = h.cart || [];
       document.getElementById('cart-client').value = h.cliente_id || '';
       document.getElementById('client-search-input').value = h.cliente_id ? h.cliente_nombre : '';
-      const disc = Number(h.descuento || 0);
-      document.getElementById('cart-discount').value = String(disc);
-      document.getElementById('toggle-discount').checked = disc > 0;
-      document.getElementById('discount-box').classList.toggle('hidden', disc <= 0);
+      state.discountType = h.discountType || 'fix';
+      state.discountValue = Number(h.discountValue ?? h.descuento ?? 0);
       document.getElementById('cart-notes').value = h.notas || '';
       state.heldSales.splice(idx, 1);
       persistAll();
@@ -921,23 +959,65 @@
       openHeldSalesModal();
     }
 
+    function openDiscountModal() {
+      setDiscountTypeUI(state.discountType);
+      document.getElementById('discount-modal-input').value = state.discountValue > 0 ? String(state.discountValue) : '';
+      document.getElementById('discount-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('discount-modal-input').focus(), 50);
+    }
+
+    function setDiscountTypeUI(type) {
+      state.discountType = type === 'fix' ? 'fix' : 'pct';
+      const btnPct = document.getElementById('btn-disc-pct');
+      const btnFix = document.getElementById('btn-disc-fix');
+      const lbl = document.getElementById('discount-input-label');
+      if (state.discountType === 'pct') {
+        btnPct.className = 'py-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-700 font-bold text-sm';
+        btnFix.className = 'py-2.5 rounded-xl border border-[#cbd5cf] bg-white text-[#0f1f17] font-bold text-sm';
+        lbl.textContent = 'DESCUENTO DE LA FACTURA (%)';
+      } else {
+        btnFix.className = 'py-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-700 font-bold text-sm';
+        btnPct.className = 'py-2.5 rounded-xl border border-[#cbd5cf] bg-white text-[#0f1f17] font-bold text-sm';
+        lbl.textContent = 'DESCUENTO DE LA FACTURA (RD$)';
+      }
+    }
+
+    function applyDiscountFromModal() {
+      const val = Math.max(0, Number(document.getElementById('discount-modal-input').value || 0));
+      state.discountValue = state.discountType === 'pct' ? Math.min(100, val) : val;
+      document.getElementById('discount-modal').classList.add('hidden');
+      renderCart();
+      toast(state.discountValue > 0 ? 'Descuento aplicado al ticket.' : 'Descuento removido.', 'success');
+    }
+
     function calcCartTotals() {
-      const discEnabled = document.getElementById('toggle-discount').checked;
-      const discount = discEnabled ? Math.max(0, Number(document.getElementById('cart-discount').value || 0)) : 0;
-      let subtotal = 0;
-      state.cart.forEach(i => { subtotal += Math.max(0, i.cantidad * i.precio_unitario - (i.descuento_linea || 0)); });
-      return { subtotal, discount, total: Math.max(0, subtotal - discount) };
+      let subtotal = 0, itemsCount = 0;
+      state.cart.forEach(i => {
+        const qty = Math.max(0, Number(i.cantidad || 0));
+        itemsCount += qty;
+        subtotal += Math.max(0, qty * Number(i.precio_unitario || 0) - Number(i.descuento_linea || 0));
+      });
+      const val = Math.max(0, Number(state.discountValue || 0));
+      const discount = state.discountType === 'pct'
+        ? Math.min(subtotal, subtotal * (Math.min(100, val) / 100))
+        : Math.min(subtotal, val);
+      document.getElementById('cart-discount').value = String(discount.toFixed(2));
+      return { subtotal, discount, total: Math.max(0, subtotal - discount), itemsCount };
     }
 
     function renderCart() {
       const ordered = state.cart.map((item, idx) => ({ item, idx })).sort((a, b) => (b.item.seq || b.idx) - (a.item.seq || a.idx));
       const box = document.getElementById('cart-items');
       box.innerHTML = ordered.length ? ordered.map(({ item: i, idx }) => `<div class="py-2 flex items-center justify-between gap-2 text-xs"><div class="min-w-0 flex-1"><p class="font-bold truncate">${i.nombre}</p><p class="text-[11px] text-[#5a6b62]">${fmtRD(i.precio_unitario)} c/u</p></div><div class="flex items-center gap-1"><button type="button" onclick="changeQty(${idx},-1)" class="w-6 h-6 rounded-lg bg-[#e3eae5] font-bold">-</button><span class="w-6 text-center font-bold">${i.cantidad}</span><button type="button" onclick="changeQty(${idx},1)" class="w-6 h-6 rounded-lg bg-[#e3eae5] font-bold">+</button></div><div class="text-right font-bold w-20">${fmtRD(i.cantidad * i.precio_unitario)}</div></div>`).join('') : '<p class="text-xs text-[#5a6b62] text-center py-8">Escanea o selecciona un producto para iniciar.</p>';
-      const { subtotal, discount, total } = calcCartTotals();
-      document.getElementById('discount-badge').textContent = fmtRD(discount);
-      document.getElementById('sum-subtotal').textContent = fmtRD(subtotal);
+      const { discount, total, itemsCount } = calcCartTotals();
+      const discRow = document.getElementById('discount-summary-row');
+      discRow.classList.toggle('hidden', discount <= 0);
+      document.getElementById('discount-summary-label').textContent = state.discountType === 'pct' ? `Descuento (${state.discountValue}%)` : 'Descuento fijo';
       document.getElementById('sum-discount').textContent = '-' + fmtRD(discount);
+      document.getElementById('items-count-label').textContent = `Total de artículos: ${itemsCount}`;
       document.getElementById('sum-total').textContent = fmtRD(total);
+      const btnDisc = document.getElementById('btn-open-discount');
+      btnDisc.textContent = discount > 0 ? (state.discountType === 'pct' ? `Descuento (${state.discountValue}%)` : `Descuento (${fmtRD(discount)})`) : 'Descuento';
       updateHeldBadge();
     }
 
@@ -952,9 +1032,10 @@
 
     function openCheckoutModal() {
       if (!state.cart.length) return toast('El carrito está vacío.', 'warn');
-      const { total } = calcCartTotals();
+      const { total, itemsCount } = calcCartTotals();
       const clientName = document.getElementById('client-search-input').value.trim() || 'Consumidor Final / Contado';
       document.getElementById('checkout-client-label').textContent = clientName;
+      document.getElementById('checkout-items-label').textContent = `Total de artículos: ${itemsCount}`;
       document.getElementById('checkout-total-label').textContent = fmtRD(total);
       state.payments = [{ metodo: 'EFECTIVO', monto: Number(total.toFixed(2)), referencia: '' }];
       renderPayments(total);
@@ -976,7 +1057,7 @@
 
     function checkoutSale() {
       if (!state.cart.length) return toast('El carrito está vacío.', 'warn');
-      const { subtotal, discount, total } = calcCartTotals();
+      const { subtotal, discount, total, itemsCount } = calcCartTotals();
       const paid = state.payments.reduce((a, p) => a + Number(p.monto || 0), 0);
       const creditAmount = state.payments.filter(p => p.metodo === 'CREDITO').reduce((a, p) => a + Number(p.monto || 0), 0);
       const clientId = document.getElementById('cart-client').value;
@@ -990,16 +1071,11 @@
       if (clientId && creditAmount > 0) { const cli = state.clients.find(c => String(c.id_cliente) === String(clientId)); if (cli) cli.saldo_pendiente = Number(cli.saldo_pendiente || 0) + creditAmount; }
       if (state.shift && state.shift.abierto) { pagos.forEach(p => { if (p.metodo === 'EFECTIVO') state.shift.ventas_efectivo += p.monto; else if (p.metodo === 'TRANSFERENCIA') state.shift.ventas_transferencia += p.monto; else if (p.metodo === 'BONO') state.shift.ventas_bonos += p.monto; else if (p.metodo === 'CREDITO') state.shift.ventas_credito += p.monto; else state.shift.ventas_otros += p.monto; }); localStorage.setItem('BORA_SHIFT', JSON.stringify(state.shift)); }
       state.queue.ventas.push(venta);
-      state.lastTicket = { venta, paid, change: Math.max(0, paid - total) };
+      state.lastTicket = { venta, itemsCount, paid, change: Math.max(0, paid - total) };
       document.getElementById('checkout-modal').classList.add('hidden');
       persistAll().then(() => {
-        state.cart = [];
         state.payments = [{ metodo: 'EFECTIVO', monto: 0, referencia: '' }];
-        document.getElementById('cart-discount').value = '0';
-        document.getElementById('toggle-discount').checked = false;
-        document.getElementById('discount-box').classList.add('hidden');
-        document.getElementById('cart-notes').value = '';
-        clearSelectedClient();
+        resetTicketState();
         renderAll();
         openTicketModal(state.lastTicket);
         toast(`Venta ${saleId} guardada.`, 'success');
@@ -1010,9 +1086,10 @@
     function openTicketModal(data) {
       if (!data) return;
       const { venta, paid, change } = data;
+      const itemsCount = data.itemsCount ?? venta.detalles.reduce((a, d) => a + Number(d.cantidad || 0), 0);
       const area = document.getElementById('print-area');
       area.className = `ticket-preview p-4 rounded-xl text-xs leading-relaxed mx-auto ${state.ticketWidth === '58mm' ? 'max-w-[230px]' : 'max-w-[310px]'}`;
-      area.innerHTML = `<div class="text-center border-b border-dashed border-slate-400 pb-2 mb-2"><div class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#143827] text-white font-extrabold text-sm mb-1">B</div><div class="font-bold text-sm">BORA POS</div><div>Ticket: ${venta.id_venta}</div><div>${new Date(venta.fecha_hora).toLocaleString('es-DO')}</div></div>${venta.detalles.map(d => `<div class="flex justify-between"><span>${d.cantidad}x ${d.nombre}</span><span>${fmtRD(d.subtotal_linea)}</span></div>`).join('')}<div class="border-t border-dashed border-slate-400 mt-2 pt-2 space-y-0.5"><div class="flex justify-between"><span>Subtotal:</span><span>${fmtRD(venta.subtotal)}</span></div><div class="flex justify-between"><span>Descuento:</span><span>-${fmtRD(venta.descuento)}</span></div><div class="flex justify-between font-bold text-sm"><span>TOTAL:</span><span>${fmtRD(venta.total)}</span></div><div class="flex justify-between"><span>Pagado:</span><span>${fmtRD(paid)}</span></div><div class="flex justify-between"><span>Cambio:</span><span>${fmtRD(change)}</span></div></div><div class="text-center mt-3 text-[11px]">¡Gracias por su compra!</div>`;
+      area.innerHTML = `<div class="text-center border-b border-dashed border-slate-400 pb-2 mb-2"><div class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#143827] text-white font-extrabold text-sm mb-1">B</div><div class="font-bold text-sm">BORA POS</div><div>Ticket: ${venta.id_venta}</div><div>${new Date(venta.fecha_hora).toLocaleString('es-DO')}</div></div>${venta.detalles.map(d => `<div class="flex justify-between"><span>${d.cantidad}x ${d.nombre}</span><span>${fmtRD(d.subtotal_linea)}</span></div>`).join('')}<div class="border-t border-dashed border-slate-400 mt-2 pt-2 space-y-0.5"><div class="flex justify-between"><span>Total de artículos:</span><span>${itemsCount}</span></div>${venta.descuento > 0 ? `<div class="flex justify-between"><span>Descuento:</span><span>-${fmtRD(venta.descuento)}</span></div>` : ''}<div class="flex justify-between font-bold text-sm"><span>TOTAL:</span><span>${fmtRD(venta.total)}</span></div><div class="flex justify-between"><span>Pagado:</span><span>${fmtRD(paid)}</span></div><div class="flex justify-between"><span>Cambio:</span><span>${fmtRD(change)}</span></div></div><div class="text-center mt-3 text-[11px]">¡Gracias por su compra!</div>`;
       document.getElementById('ticket-modal').classList.remove('hidden');
     }
 
@@ -1126,14 +1203,13 @@
       document.getElementById('btn-open-held').onclick = openHeldSalesModal;
       document.getElementById('btn-close-held').onclick = () => document.getElementById('held-sales-modal').classList.add('hidden');
       document.getElementById('client-search-input').oninput = syncClientSearchInput;
-      document.getElementById('btn-clear-client').onclick = clearSelectedClient;
-      document.getElementById('btn-clear-cart').onclick = () => { state.cart = []; renderCart(); };
-      document.getElementById('toggle-discount').onchange = (e) => {
-        document.getElementById('discount-box').classList.toggle('hidden', !e.target.checked);
-        if (!e.target.checked) document.getElementById('cart-discount').value = '0';
-        renderCart();
-      };
-      document.getElementById('cart-discount').oninput = renderCart;
+      document.getElementById('btn-clear-client').onclick = () => { resetTicketState(); renderCart(); toast('Cliente y ticket limpiados.', 'info'); };
+      document.getElementById('btn-open-discount').onclick = openDiscountModal;
+      document.getElementById('btn-close-discount').onclick = () => document.getElementById('discount-modal').classList.add('hidden');
+      document.getElementById('btn-disc-pct').onclick = () => setDiscountTypeUI('pct');
+      document.getElementById('btn-disc-fix').onclick = () => setDiscountTypeUI('fix');
+      document.getElementById('btn-apply-discount').onclick = applyDiscountFromModal;
+      document.getElementById('discount-modal-input').addEventListener('keydown', e => { if (e.key === 'Enter') applyDiscountFromModal(); });
       document.getElementById('btn-checkout').onclick = openCheckoutModal;
       document.getElementById('btn-close-checkout').onclick = () => document.getElementById('checkout-modal').classList.add('hidden');
       document.getElementById('btn-add-payment').onclick = () => { state.payments.push({ metodo: 'EFECTIVO', monto: 0, referencia: '' }); renderPayments(calcCartTotals().total); };
