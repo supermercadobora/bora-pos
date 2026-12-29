@@ -324,21 +324,72 @@
         </div>
       </section>
 
-      <!-- AJUSTES -->
-      <section id="tab-ajustes" class="tab-panel hidden grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-5 bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm space-y-3">
-          <h2 class="font-extrabold text-base">Conteo Físico / Ajuste</h2>
-          <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Código de barras *</label><input id="aj-barcode" type="text" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm" /></div>
-          <div class="grid grid-cols-2 gap-2">
-            <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Stock actual</label><input id="aj-current" type="number" readonly class="w-full rounded-xl border border-[#dce3de] bg-[#f3f5f3] px-3 py-2 text-sm font-bold" /></div>
-            <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Stock nuevo *</label><input id="aj-new" type="number" min="0" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm" /></div>
+      <!-- AJUSTES POR LOTE -->
+      <section id="tab-ajustes" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-[#dce3de] p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-extrabold text-base text-[#143827]">Conteo Físico / Ajuste por Lote</h2>
+              <p class="text-[11px] text-[#5a6b62]">Escanea varios productos para armar la lista. Elimina los que estén correctos antes de aplicar.</p>
+            </div>
+            <span id="aj-draft-count" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#f4f1ea] text-[#143827]">0 en lista</span>
           </div>
-          <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Motivo</label><select id="aj-reason" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm bg-white"><option value="CONTEO">CONTEO FÍSICO</option><option value="MERMA">MERMA / DAÑO</option><option value="ROBO">PÉRDIDA / EXTRAVÍO</option><option value="CORRECCION">CORRECCIÓN INICIAL</option></select></div>
-          <button id="btn-save-adjustment" type="button" class="w-full py-2.5 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-bold text-sm">Aplicar Ajuste de Inventario</button>
+
+          <!-- Escáner independiente -->
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="aj-barcode" type="text" autocomplete="off"
+              placeholder="Escanear código de barras o escribir y presionar Enter..."
+              class="flex-1 rounded-xl border border-[#cbd5cf] px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#1f5139]" />
+            <button id="btn-aj-add" type="button" class="px-4 py-2.5 rounded-xl bg-[#f4f1ea] hover:bg-[#e7e2d6] text-[#143827] font-bold text-xs whitespace-nowrap">+ Agregar</button>
+          </div>
+
+          <!-- Lista tipo carrito (una sola fila por producto) -->
+          <div class="border border-[#dce3de] rounded-xl overflow-hidden">
+            <div class="bg-[#f4f1ea] text-[#143827] text-[11px] font-bold uppercase px-3 py-2 grid grid-cols-12 gap-2 items-center">
+              <div class="col-span-4">Producto</div>
+              <div class="col-span-3">Código</div>
+              <div class="col-span-2 text-center">Actual</div>
+              <div class="col-span-2 text-center">Nuevo</div>
+              <div class="col-span-1 text-right">Quitar</div>
+            </div>
+            <div id="aj-draft-list" class="divide-y divide-[#edf1ee] max-h-80 overflow-y-auto bg-white">
+              <p class="text-xs text-[#5a6b62] text-center py-6">Escanea un producto para iniciar la lista de conteo.</p>
+            </div>
+          </div>
+
+          <!-- Motivo y botón aplicar -->
+          <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-end">
+            <div class="flex-1">
+              <label class="block text-xs font-semibold text-[#5a6b62] mb-1">Motivo del ajuste</label>
+              <select id="aj-reason" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2.5 text-sm bg-white">
+                <option value="CONTEO">CONTEO FÍSICO</option>
+                <option value="MERMA">MERMA / DAÑO</option>
+                <option value="ROBO">PÉRDIDA / EXTRAVÍO</option>
+                <option value="CORRECCION">CORRECCIÓN INICIAL</option>
+              </select>
+            </div>
+            <button id="btn-aj-clear" type="button" class="px-4 py-2.5 rounded-xl border border-[#cbd5cf] bg-white hover:bg-[#f3f5f3] font-bold text-xs text-[#5a6b62]">Limpiar lista</button>
+            <button id="btn-save-adjustment" type="button" class="px-5 py-2.5 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-extrabold text-sm shadow">Aplicar Ajuste de Inventario</button>
+          </div>
         </div>
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm">
-          <h2 class="font-extrabold text-base mb-3">Ajustes Locales</h2>
-          <div class="overflow-x-auto"><table class="w-full text-left text-xs sm:text-sm"><thead class="bg-[#f4f1ea] text-[#143827]"><tr><th class="py-2 px-2">Fecha</th><th class="py-2 px-2">Código</th><th class="py-2 px-2">Ant.</th><th class="py-2 px-2">Nuevo</th><th class="py-2 px-2">Dif.</th><th class="py-2 px-2">Motivo</th></tr></thead><tbody id="adjustments-tbody" class="divide-y divide-[#edf1ee]"></tbody></table></div>
+
+        <!-- Resumen de inventarios aplicados -->
+        <div class="bg-white rounded-2xl border border-[#dce3de] p-4 sm:p-5 shadow-sm">
+          <h2 class="font-extrabold text-base text-[#143827] mb-3">Resumen de Inventarios Aplicados</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-[#f4f1ea] text-[#143827] border-b border-[#dce3de]">
+                <tr>
+                  <th class="py-2 px-2.5">Fecha</th>
+                  <th class="py-2 px-2.5">N.º Inventario</th>
+                  <th class="py-2 px-2.5">Prod. con Dif.</th>
+                  <th class="py-2 px-2.5">Dif. Total</th>
+                  <th class="py-2 px-2.5 text-right">Detalle</th>
+                </tr>
+              </thead>
+              <tbody id="adjustments-tbody" class="divide-y divide-[#edf1ee]"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -400,6 +451,39 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- MODAL DETALLE DE INVENTARIO -->
+  <div id="adjustment-detail-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden border border-[#dce3de] max-h-[88vh] flex flex-col">
+      <div class="px-5 py-4 text-[#f4f1ea] flex items-center justify-between" style="background:linear-gradient(90deg,#143827,#1f5139);">
+        <div>
+          <h3 id="aj-detail-title" class="font-extrabold text-base leading-tight">DETALLE DE INVENTARIO</h3>
+          <p id="aj-detail-subtitle" class="text-[11px] text-emerald-100">—</p>
+        </div>
+        <button id="btn-close-aj-detail" type="button" class="w-8 h-8 rounded-full bg-[#f4f1ea]/15 hover:bg-[#f4f1ea]/25 font-bold">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-[#f4f1ea] text-[#143827] border-b border-[#dce3de]">
+              <tr>
+                <th class="py-2 px-2">Producto</th>
+                <th class="py-2 px-2">Código</th>
+                <th class="py-2 px-2 text-center">Ant.</th>
+                <th class="py-2 px-2 text-center">Nuevo</th>
+                <th class="py-2 px-2 text-center">Dif.</th>
+                <th class="py-2 px-2">Motivo</th>
+              </tr>
+            </thead>
+            <tbody id="aj-detail-tbody" class="divide-y divide-[#edf1ee]"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="px-5 py-3 border-t border-[#edf1ee] bg-[#f9faf9] flex justify-end">
+        <button id="btn-done-aj-detail" type="button" class="px-4 py-2 rounded-xl bg-[#143827] text-[#f4f1ea] font-bold text-xs">Cerrar</button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL EDITAR DESCUENTO DE LA VENTA -->
@@ -688,6 +772,8 @@
       products: [], clients: [], users: [...DEFAULT_USERS],
       queue: { ventas: [], compras: [], ajustes_inventario: [], abonos_credito: [], cierres_caja: [], productos: [], clientes: [] },
       heldSales: JSON.parse(localStorage.getItem('BORA_HELD_SALES') || '[]'),
+      adjustmentDraft: [],
+      adjustmentBatches: [],
       cart: [], payments: [{ metodo: 'EFECTIVO', monto: 0, referencia: '' }],
       discountType: 'pct',
       discountValue: 0,
@@ -741,7 +827,16 @@
     }
     function idbSet(k, v) { return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put({ key: k, value: v }); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
     function idbGet(k) { return new Promise((res, rej) => { const tx = db.transaction('kv', 'readonly'); const r = tx.objectStore('kv').get(k); r.onsuccess = () => res(r.result ? r.result.value : null); r.onerror = () => rej(r.error); }); }
-    async function persistAll() { await idbSet('products', state.products); await idbSet('clients', state.clients); await idbSet('users', state.users); await idbSet('queue', state.queue); localStorage.setItem('BORA_HELD_SALES', JSON.stringify(state.heldSales)); updateQueueBadge(); updateHeldBadge(); }
+    async function persistAll() {
+      await idbSet('products', state.products);
+      await idbSet('clients', state.clients);
+      await idbSet('users', state.users);
+      await idbSet('queue', state.queue);
+      await idbSet('adjustmentBatches', state.adjustmentBatches);
+      localStorage.setItem('BORA_HELD_SALES', JSON.stringify(state.heldSales));
+      updateQueueBadge();
+      updateHeldBadge();
+    }
     function updateQueueBadge() { const b = document.getElementById('queue-count'); if (b) b.textContent = Object.values(state.queue).reduce((a, x) => a + (Array.isArray(x) ? x.length : 0), 0); }
     function updateHeldBadge() { const b = document.getElementById('held-count'); if (b) b.textContent = state.heldSales.length; }
 
@@ -1248,8 +1343,162 @@
     function openAbonoModal(id) { const c = state.clients.find(x => String(x.id_cliente) === String(id)); if (!c) return; document.getElementById('abono-client-id').value = c.id_cliente; document.getElementById('abono-client-info').textContent = `${c.nombre} • Saldo: ${fmtRD(c.saldo_pendiente)}`; document.getElementById('abono-monto').value = ''; document.getElementById('abono-ref').value = ''; document.getElementById('abono-modal').classList.remove('hidden'); }
     async function confirmAbono() { const id = document.getElementById('abono-client-id').value, monto = Number(document.getElementById('abono-monto').value || 0), cli = state.clients.find(c => String(c.id_cliente) === String(id)); if (!cli || monto <= 0) return toast('Monto inválido.', 'warn'); const fecha = nowISO(); cli.saldo_pendiente = Math.max(0, Number(cli.saldo_pendiente || 0) - monto); cli.ultimo_abono = monto; cli.fecha_ultimo_abono = fecha; cli.metodo_ultimo_abono = document.getElementById('abono-metodo').value; state.queue.abonos_credito.push({ id_sync: uid('ABN'), id_cliente: cli.id_cliente, fecha_hora: fecha, monto, metodo: cli.metodo_ultimo_abono, referencia: document.getElementById('abono-ref').value.trim(), rol_usuario: state.user.rol }); await persistAll(); document.getElementById('abono-modal').classList.add('hidden'); renderClients(); toast('Abono registrado.', 'success'); }
     async function savePurchase() { const code = document.getElementById('comp-barcode').value.trim(), qty = Number(document.getElementById('comp-qty').value || 0); if (!code || qty <= 0) return toast('Datos incompletos.', 'warn'); const prod = state.products.find(p => String(p.codigo_barras) === code), costNew = Number(document.getElementById('comp-cost').value || prod?.costo || 0), priceNew = Number(document.getElementById('comp-price').value || prod?.precio || 0); state.queue.compras.push({ id_compra: uid('CMP'), fecha_hora: nowISO(), suplidor: document.getElementById('comp-suplidor').value.trim(), codigo_barras: code, cantidad: qty, costo_anterior: prod?.costo || 0, costo_nuevo: costNew, precio_anterior: prod?.precio || 0, precio_nuevo: priceNew, rol_usuario: state.user.rol, id_sync: uid('SYNC-C') }); if (prod) { prod.stock = safeStock(prod.stock) + qty; prod.costo = costNew; prod.precio = priceNew; } await persistAll(); renderPurchasesAndAdjustments(); renderProducts(); toast('Compra guardada.', 'success'); }
-    async function saveAdjustment() { const code = document.getElementById('aj-barcode').value.trim(), newStock = Number(document.getElementById('aj-new').value), prod = state.products.find(p => String(p.codigo_barras) === code); if (!prod || Number.isNaN(newStock) || newStock < 0) return toast('Ajuste inválido.', 'warn'); const oldStock = safeStock(prod.stock); state.queue.ajustes_inventario.push({ id_ajuste: uid('AJ'), fecha_hora: nowISO(), codigo_barras: code, stock_anterior: oldStock, stock_nuevo: newStock, diferencia: newStock - oldStock, motivo: document.getElementById('aj-reason').value, rol_usuario: state.user.rol, id_sync: uid('SYNC-A') }); prod.stock = newStock; await persistAll(); renderPurchasesAndAdjustments(); renderProducts(); toast('Ajuste aplicado.', 'success'); }
-    function renderPurchasesAndAdjustments() { document.getElementById('purchases-tbody').innerHTML = state.queue.compras.slice().reverse().map(c => `<tr><td class="py-1.5 px-2 text-xs">${c.fecha_hora.slice(0,16).replace('T',' ')}</td><td class="py-1.5 px-2">${c.suplidor||'—'}</td><td class="py-1.5 px-2 font-mono text-xs">${c.codigo_barras}</td><td class="py-1.5 px-2 font-bold">${c.cantidad}</td><td class="py-1.5 px-2">${fmtRD(c.costo_nuevo)}</td><td class="py-1.5 px-2">${fmtRD(c.precio_nuevo)}</td></tr>`).join(''); document.getElementById('adjustments-tbody').innerHTML = state.queue.ajustes_inventario.slice().reverse().map(a => `<tr><td class="py-1.5 px-2 text-xs">${a.fecha_hora.slice(0,16).replace('T',' ')}</td><td class="py-1.5 px-2 font-mono text-xs">${a.codigo_barras}</td><td class="py-1.5 px-2">${a.stock_anterior}</td><td class="py-1.5 px-2 font-bold">${a.stock_nuevo}</td><td class="py-1.5 px-2 font-bold">${a.diferencia}</td><td class="py-1.5 px-2">${a.motivo}</td></tr>`).join(''); }
+
+    function addProductToAdjustmentDraft(rawCode) {
+      const code = String(rawCode || '').trim();
+      if (!code) return;
+      const prod = state.products.find(p => String(p.codigo_barras) === code);
+      if (!prod) return toast(`Código ${code} no encontrado.`, 'warn');
+      const existing = state.adjustmentDraft.find(i => i.codigo_barras === prod.codigo_barras);
+      if (existing) {
+        toast(`${prod.nombre} ya está en la lista.`, 'info');
+      } else {
+        const actual = safeStock(prod.stock);
+        state.adjustmentDraft.push({
+          codigo_barras: prod.codigo_barras,
+          nombre: prod.nombre,
+          stock_anterior: actual,
+          stock_nuevo: actual
+        });
+      }
+      const inp = document.getElementById('aj-barcode');
+      inp.value = '';
+      inp.focus();
+      renderAdjustmentDraft();
+    }
+
+    function updateAdjustmentDraftQty(idx, val) {
+      if (!state.adjustmentDraft[idx]) return;
+      const n = Math.max(0, Number(val));
+      state.adjustmentDraft[idx].stock_nuevo = Number.isFinite(n) ? n : 0;
+    }
+
+    function removeAdjustmentDraftItem(idx) {
+      state.adjustmentDraft.splice(idx, 1);
+      renderAdjustmentDraft();
+    }
+
+    function renderAdjustmentDraft() {
+      const list = document.getElementById('aj-draft-list');
+      const count = document.getElementById('aj-draft-count');
+      if (!list) return;
+      if (count) count.textContent = `${state.adjustmentDraft.length} en lista`;
+      if (!state.adjustmentDraft.length) {
+        list.innerHTML = '<p class="text-xs text-[#5a6b62] text-center py-6">Escanea un producto para iniciar la lista de conteo.</p>';
+        return;
+      }
+      list.innerHTML = state.adjustmentDraft.map((item, idx) => `
+        <div class="px-3 py-2 grid grid-cols-12 gap-2 items-center text-xs hover:bg-[#f9faf9]">
+          <div class="col-span-4 font-bold text-[#0f1f17] truncate" title="${item.nombre}">${item.nombre}</div>
+          <div class="col-span-3 font-mono text-[11px] text-[#5a6b62] truncate">${item.codigo_barras}</div>
+          <div class="col-span-2 text-center font-bold bg-[#f3f5f3] rounded-lg py-1">${item.stock_anterior}</div>
+          <div class="col-span-2">
+            <input type="number" min="0" value="${item.stock_nuevo}"
+              oninput="updateAdjustmentDraftQty(${idx}, this.value)"
+              class="w-full rounded-lg border border-[#cbd5cf] px-1.5 py-1 text-center text-xs font-bold text-[#143827] focus:outline-none focus:ring-2 focus:ring-[#1f5139]" />
+          </div>
+          <div class="col-span-1 text-right">
+            <button type="button" onclick="removeAdjustmentDraftItem(${idx})" class="w-6 h-6 rounded-lg bg-[#6d283a]/10 hover:bg-[#6d283a]/20 text-[#6d283a] font-bold">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function saveAdjustment() {
+      if (!state.adjustmentDraft.length) return toast('Agrega al menos un producto a la lista.', 'warn');
+      const motivo = document.getElementById('aj-reason').value;
+      const fecha = nowISO();
+      const folioNum = state.adjustmentBatches.length + 1;
+      const idInventario = `INV-${String(folioNum).padStart(4, '0')}`;
+
+      const items = state.adjustmentDraft.map(item => {
+        const prod = state.products.find(p => String(p.codigo_barras) === String(item.codigo_barras));
+        const oldStock = prod ? safeStock(prod.stock) : item.stock_anterior;
+        const newStock = Math.max(0, Number(item.stock_nuevo || 0));
+        const dif = newStock - oldStock;
+        if (prod) {
+          prod.stock = newStock;
+          prod.actualizado_en = fecha;
+        }
+        const row = {
+          id_ajuste: `${idInventario}-${item.codigo_barras}`,
+          fecha_hora: fecha,
+          codigo_barras: item.codigo_barras,
+          nombre: item.nombre,
+          stock_anterior: oldStock,
+          stock_nuevo: newStock,
+          diferencia: dif,
+          motivo,
+          rol_usuario: state.user.rol,
+          id_sync: uid('SYNC-A')
+        };
+        state.queue.ajustes_inventario.push(row);
+        return row;
+      });
+
+      const productosConDif = items.filter(i => i.diferencia !== 0).length;
+      const difTotal = items.reduce((a, i) => a + i.diferencia, 0);
+
+      state.adjustmentBatches.push({
+        id_inventario: idInventario,
+        fecha_hora: fecha,
+        motivo,
+        usuario: state.user?.nombre || state.user?.rol || '',
+        total_productos: items.length,
+        productos_con_diferencia: productosConDif,
+        diferencia_total: difTotal,
+        items
+      });
+
+      state.adjustmentDraft = [];
+      await persistAll();
+      renderAdjustmentDraft();
+      renderPurchasesAndAdjustments();
+      renderProducts();
+      toast(`Inventario ${idInventario} aplicado (${items.length} prod.).`, 'success');
+    }
+
+    function openAdjustmentDetail(idInventario) {
+      const batch = state.adjustmentBatches.find(b => b.id_inventario === idInventario);
+      if (!batch) return;
+      document.getElementById('aj-detail-title').textContent = `INVENTARIO ${batch.id_inventario}`;
+      document.getElementById('aj-detail-subtitle').textContent =
+        `${new Date(batch.fecha_hora).toLocaleString('es-DO')} • ${batch.total_productos} productos • Dif. total: ${batch.diferencia_total > 0 ? '+' : ''}${batch.diferencia_total}`;
+      document.getElementById('aj-detail-tbody').innerHTML = batch.items.map(i => `
+        <tr>
+          <td class="py-2 px-2 font-bold text-[#0f1f17]">${i.nombre || '—'}</td>
+          <td class="py-2 px-2 font-mono text-[11px] text-[#5a6b62]">${i.codigo_barras}</td>
+          <td class="py-2 px-2 text-center">${i.stock_anterior}</td>
+          <td class="py-2 px-2 text-center font-bold">${i.stock_nuevo}</td>
+          <td class="py-2 px-2 text-center font-bold ${i.diferencia === 0 ? 'text-[#5a6b62]' : i.diferencia > 0 ? 'text-emerald-700' : 'text-[#6d283a]'}">${i.diferencia > 0 ? '+' : ''}${i.diferencia}</td>
+          <td class="py-2 px-2">${i.motivo}</td>
+        </tr>
+      `).join('');
+      document.getElementById('adjustment-detail-modal').classList.remove('hidden');
+    }
+
+    function renderPurchasesAndAdjustments() {
+      document.getElementById('purchases-tbody').innerHTML = state.queue.compras.slice().reverse().map(c =>
+        `<tr><td class="py-1.5 px-2 text-xs">${c.fecha_hora.slice(0,16).replace('T',' ')}</td><td class="py-1.5 px-2">${c.suplidor||'—'}</td><td class="py-1.5 px-2 font-mono text-xs">${c.codigo_barras}</td><td class="py-1.5 px-2 font-bold">${c.cantidad}</td><td class="py-1.5 px-2">${fmtRD(c.costo_nuevo)}</td><td class="py-1.5 px-2">${fmtRD(c.precio_nuevo)}</td></tr>`
+      ).join('');
+
+      const tbody = document.getElementById('adjustments-tbody');
+      if (!state.adjustmentBatches.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-xs text-[#5a6b62]">Aún no hay inventarios aplicados.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.adjustmentBatches.slice().reverse().map(b => `
+        <tr>
+          <td class="py-2 px-2.5 text-xs">${new Date(b.fecha_hora).toLocaleString('es-DO')}</td>
+          <td class="py-2 px-2.5 font-mono font-bold text-[#143827]">${b.id_inventario}</td>
+          <td class="py-2 px-2.5 font-bold">${b.productos_con_diferencia} / ${b.total_productos}</td>
+          <td class="py-2 px-2.5 font-bold ${b.diferencia_total === 0 ? 'text-[#5a6b62]' : b.diferencia_total > 0 ? 'text-emerald-700' : 'text-[#6d283a]'}">${b.diferencia_total > 0 ? '+' : ''}${b.diferencia_total}</td>
+          <td class="py-2 px-2.5 text-right">
+            <button type="button" onclick="openAdjustmentDetail('${b.id_inventario}')" class="px-3 py-1 rounded-lg bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] text-xs font-bold">Ver</button>
+          </td>
+        </tr>
+      `).join('');
+    }
 
     function updateShiftUI() {
       const open = Boolean(state.shift && state.shift.abierto);
@@ -1267,11 +1516,15 @@
       }
       document.getElementById('closures-tbody').innerHTML = state.queue.cierres_caja.slice().reverse().map(ci => `<tr><td class="py-1.5 px-2 font-mono text-xs">${ci.id_cierre}</td><td class="py-1.5 px-2">${ci.usuario_nombre || ci.rol_usuario}</td><td class="py-1.5 px-2">${fmtRD(Number(ci.efectivo_inicial)+Number(ci.ventas_efectivo))}</td><td class="py-1.5 px-2">${fmtRD(ci.efectivo_contado)}</td><td class="py-1.5 px-2 font-bold">${fmtRD(ci.diferencia_efectivo)}</td><td class="py-1.5 px-2 text-xs text-[#5a6b62]">${ci.notas || '—'}</td></tr>`).join('');
     }
-    function renderAll() { renderCategories(); renderProducts(); renderCart(); renderClients(); renderPurchasesAndAdjustments(); updateShiftUI(); updateQueueBadge(); updateHeldBadge(); }
+    function renderAll() { renderCategories(); renderProducts(); renderCart(); renderClients(); renderAdjustmentDraft(); renderPurchasesAndAdjustments(); updateShiftUI(); updateQueueBadge(); updateHeldBadge(); }
 
     async function init() {
       db = await openDB();
-      state.products = (await idbGet('products')) || []; state.clients = (await idbGet('clients')) || []; state.users = (await idbGet('users')) || [...DEFAULT_USERS]; state.queue = (await idbGet('queue')) || state.queue;
+      state.products = (await idbGet('products')) || [];
+      state.clients = (await idbGet('clients')) || [];
+      state.users = (await idbGet('users')) || [...DEFAULT_USERS];
+      state.queue = (await idbGet('queue')) || state.queue;
+      state.adjustmentBatches = (await idbGet('adjustmentBatches')) || [];
       document.getElementById('cfg-exec-url').value = state.execUrl; document.getElementById('cfg-ticket-width').value = state.ticketWidth;
       updateNetworkUI(); updateQueueBadge(); updateHeldBadge();
       window.addEventListener('online', () => { updateNetworkUI(); syncQueueNow(); }); window.addEventListener('offline', updateNetworkUI);
@@ -1359,16 +1612,21 @@
       document.getElementById('btn-close-abono').onclick = () => document.getElementById('abono-modal').classList.add('hidden');
       document.getElementById('btn-confirm-abono').onclick = confirmAbono;
       document.getElementById('btn-save-purchase').onclick = savePurchase;
-      document.getElementById('aj-barcode').oninput = () => { const p = state.products.find(x => String(x.codigo_barras) === document.getElementById('aj-barcode').value.trim()); document.getElementById('aj-current').value = p ? safeStock(p.stock) : ''; };
+      const ajInp = document.getElementById('aj-barcode');
+      ajInp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addProductToAdjustmentDraft(ajInp.value); } });
+      document.getElementById('btn-aj-add').onclick = () => addProductToAdjustmentDraft(ajInp.value);
+      document.getElementById('btn-aj-clear').onclick = () => { state.adjustmentDraft = []; renderAdjustmentDraft(); };
       document.getElementById('btn-save-adjustment').onclick = saveAdjustment;
+      document.getElementById('btn-close-aj-detail').onclick = () => document.getElementById('adjustment-detail-modal').classList.add('hidden');
+      document.getElementById('btn-done-aj-detail').onclick = () => document.getElementById('adjustment-detail-modal').classList.add('hidden');
       document.getElementById('btn-close-ticket').onclick = () => document.getElementById('ticket-modal').classList.add('hidden');
       document.getElementById('btn-done-ticket').onclick = () => document.getElementById('ticket-modal').classList.add('hidden');
       document.getElementById('btn-print-ticket').onclick = () => window.print();
       document.getElementById('btn-save-config').onclick = () => { state.execUrl = document.getElementById('cfg-exec-url').value.trim(); state.ticketWidth = document.getElementById('cfg-ticket-width').value; localStorage.setItem('BORA_EXEC_URL', state.execUrl); localStorage.setItem('BORA_TICKET_WIDTH', state.ticketWidth); toast('Guardado.', 'success'); };
       document.getElementById('btn-test-pull').onclick = pullFromSheet;
       document.getElementById('btn-seed-demo').onclick = async () => { state.products = [...DEMO_PRODUCTS]; state.clients = [...DEMO_CLIENTS]; await persistAll(); renderAll(); toast('Demo cargado.', 'success'); };
-      document.getElementById('btn-export-json').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ products: state.products, clients: state.clients, queue: state.queue }, null, 2)], { type: 'application/json' })); a.download = `respaldo-bora-${Date.now()}.json`; a.click(); };
-      document.getElementById('input-import-json').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; const d = JSON.parse(await f.text()); if (Array.isArray(d.products)) state.products = d.products; if (Array.isArray(d.clients)) state.clients = d.clients; if (d.queue) state.queue = { ...state.queue, ...d.queue }; await persistAll(); renderAll(); toast('Importado.', 'success'); };
+      document.getElementById('btn-export-json').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ products: state.products, clients: state.clients, queue: state.queue, adjustmentBatches: state.adjustmentBatches }, null, 2)], { type: 'application/json' })); a.download = `respaldo-bora-${Date.now()}.json`; a.click(); };
+      document.getElementById('input-import-json').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; const d = JSON.parse(await f.text()); if (Array.isArray(d.products)) state.products = d.products; if (Array.isArray(d.clients)) state.clients = d.clients; if (Array.isArray(d.adjustmentBatches)) state.adjustmentBatches = d.adjustmentBatches; if (d.queue) state.queue = { ...state.queue, ...d.queue }; await persistAll(); renderAll(); toast('Importado.', 'success'); };
       document.getElementById('btn-export-products-csv').onclick = () => { const h = ['codigo_barras','nombre','marca','categoria','url_foto','costo','precio','stock','disponibilidad','itbis','activo','actualizado_en']; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([[h.join(','), ...state.products.map(p => h.map(k => `"${String(p[k] ?? '').replace(/"/g,'""')}"`).join(','))].join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = 'productos_bora.csv'; a.click(); };
 
       try {
