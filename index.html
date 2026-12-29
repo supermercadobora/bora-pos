@@ -57,8 +57,8 @@
 
     @media print {
       body * { visibility: hidden !important; }
-      #print-area, #print-area * { visibility: visible !important; }
-      #print-area {
+      #print-area, #print-area *, #close-print-area, #close-print-area * { visibility: visible !important; }
+      #print-area, #close-print-area {
         position: fixed !important;
         left: 0 !important;
         top: 0 !important;
@@ -141,6 +141,7 @@
 
       <div class="flex items-center gap-1.5 shrink-0">
         <button id="btn-nav-inicio" type="button" class="hidden text-xs font-bold px-2.5 py-1 rounded-lg bg-[#f4f1ea] text-[#143827] hover:bg-[#e7e2d6]">← Inicio</button>
+        <button id="btn-header-close-shift" type="button" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#6d283a] text-white hover:bg-[#531d2c]">Cerrar Caja</button>
         <span id="net-status" class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-full bg-emerald-100 text-emerald-800">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Online
         </span>
@@ -346,28 +347,33 @@
 
       <!-- HISTORIAL DE CAJA -->
       <section id="tab-cierre" class="tab-panel hidden grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-6 bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm space-y-3">
-          <div class="flex items-center justify-between"><h2 class="font-extrabold text-base">Control de Turno y Cuadre</h2><span id="shift-status-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#f4f1ea] text-[#143827]">Cerrado</span></div>
-          <div id="open-shift-box" class="bg-[#f4f1ea] border border-[#dce3de] rounded-xl p-3 space-y-2">
-            <label class="block text-xs font-bold text-[#143827]">Efectivo inicial en caja (RD$)</label>
-            <div class="flex gap-2"><input id="shift-initial-cash" type="number" min="0" step="10" value="1000" class="flex-1 rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm bg-white font-bold" /><button id="btn-open-shift" type="button" class="px-4 py-2 rounded-xl bg-[#143827] text-[#f4f1ea] font-bold text-sm">Abrir Turno</button></div>
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-extrabold text-base">Estado de Caja</h2>
+            <span id="shift-status-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#f4f1ea] text-[#143827]">Cerrado</span>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-            <div class="p-2.5 rounded-xl bg-[#f9faf9] border border-[#dce3de]"><span class="text-[#5a6b62] block">Ventas Efectivo</span><strong id="close-cash" class="text-sm">RD$ 0.00</strong></div>
-            <div class="p-2.5 rounded-xl bg-[#f9faf9] border border-[#dce3de]"><span class="text-[#5a6b62] block">Transferencia</span><strong id="close-transfer" class="text-sm">RD$ 0.00</strong></div>
-            <div class="p-2.5 rounded-xl bg-[#f9faf9] border border-[#dce3de]"><span class="text-[#5a6b62] block">Bonos</span><strong id="close-bonos" class="text-sm">RD$ 0.00</strong></div>
-            <div class="p-2.5 rounded-xl bg-[#f9faf9] border border-[#dce3de]"><span class="text-[#5a6b62] block">Crédito</span><strong id="close-credit" class="text-sm">RD$ 0.00</strong></div>
-            <div class="p-2.5 rounded-xl bg-[#f9faf9] border border-[#dce3de]"><span class="text-[#5a6b62] block">Otros</span><strong id="close-other" class="text-sm">RD$ 0.00</strong></div>
-            <div class="p-2.5 rounded-xl bg-[#143827]/10 border border-[#143827]/20"><span class="text-[#143827] block">Efectivo Esperado</span><strong id="close-expected" class="text-sm text-[#143827]">RD$ 0.00</strong></div>
+          <div id="hist-open-box" class="bg-[#f4f1ea] border border-[#dce3de] rounded-xl p-3 space-y-2">
+            <p class="text-xs text-[#5a6b62]">No hay una caja abierta en este momento.</p>
+            <button id="btn-open-shift-modal" type="button" class="w-full py-2.5 rounded-xl bg-[#143827] text-[#f4f1ea] font-bold text-sm">Abrir Caja</button>
           </div>
-          <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Efectivo contado físicamente (RD$)</label><input id="close-counted" type="number" min="0" step="0.01" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-base font-bold" /></div>
-          <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Notas del cierre</label><input id="close-notes" type="text" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm" /></div>
-          <div class="flex items-center justify-between bg-[#143827] text-[#f4f1ea] rounded-xl px-4 py-3"><span class="text-xs font-semibold">Diferencia de efectivo</span><strong id="close-diff" class="text-lg">RD$ 0.00</strong></div>
-          <button id="btn-close-shift" type="button" class="w-full py-2.5 rounded-xl bg-[#6d283a] hover:bg-[#531d2c] text-white font-bold text-sm">Cerrar Turno y Encolar Cierre</button>
+          <div id="hist-active-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2 text-xs">
+            <div class="flex justify-between"><span>Apertura:</span><strong id="hist-open-time">—</strong></div>
+            <div class="flex justify-between"><span>Efectivo inicial:</span><strong id="hist-initial-cash">RD$ 0.00</strong></div>
+            <div class="flex justify-between"><span>Efectivo esperado:</span><strong id="hist-expected-cash" class="text-[#143827]">RD$ 0.00</strong></div>
+            <button id="btn-open-close-modal" type="button" class="w-full py-2.5 rounded-xl bg-[#6d283a] text-white font-bold text-sm mt-1">Cerrar Caja (Ver Cuadre)</button>
+          </div>
         </div>
-        <div class="lg:col-span-6 bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm">
-          <h2 class="font-extrabold text-base mb-3">Cierres Registrados Localmente</h2>
-          <div class="overflow-x-auto"><table class="w-full text-left text-xs sm:text-sm"><thead class="bg-[#f4f1ea] text-[#143827]"><tr><th class="py-2 px-2">Cierre</th><th class="py-2 px-2">Rol</th><th class="py-2 px-2">Esperado</th><th class="py-2 px-2">Contado</th><th class="py-2 px-2">Dif.</th></tr></thead><tbody id="closures-tbody" class="divide-y divide-[#edf1ee]"></tbody></table></div>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm">
+          <h2 class="font-extrabold text-base mb-3">Historial de Cierres</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-[#f4f1ea] text-[#143827]">
+                <tr><th class="py-2 px-2">Cierre</th><th class="py-2 px-2">Usuario</th><th class="py-2 px-2">Esperado</th><th class="py-2 px-2">Contado</th><th class="py-2 px-2">Dif.</th><th class="py-2 px-2">Nota</th></tr>
+              </thead>
+              <tbody id="closures-tbody" class="divide-y divide-[#edf1ee]"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -397,6 +403,111 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- MODAL ABRIR CAJA -->
+  <div id="open-shift-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base text-[#143827]">Abrir Caja</h3>
+        <button id="btn-cancel-open-shift" type="button" class="text-[#5a6b62] hover:text-[#0f1f17] font-bold">✕</button>
+      </div>
+      <p class="text-xs text-[#5a6b62]">Indica con cuánto efectivo inicia la caja para habilitar el POS.</p>
+      <div>
+        <label class="block text-xs font-semibold text-[#5a6b62] mb-1">Efectivo inicial (RD$)</label>
+        <input id="shift-initial-cash" type="number" min="0" step="10" value="1000" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-base font-bold" />
+      </div>
+      <button id="btn-confirm-open-shift" type="button" class="w-full py-2.5 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-bold text-sm">Abrir Caja y Entrar al POS</button>
+    </div>
+  </div>
+
+  <!-- MODAL CERRAR CAJA -->
+  <div id="close-shift-modal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 text-white flex items-center justify-between" style="background:linear-gradient(90deg,#143827,#1f5139);">
+        <div>
+          <h3 class="font-extrabold text-lg leading-tight">CERRAR CAJA</h3>
+          <p id="close-range-label" class="text-[11px] text-emerald-100">Turno activo</p>
+        </div>
+        <button id="btn-x-close-shift" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold">✕</button>
+      </div>
+
+      <div id="close-print-area" class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <div class="grid grid-cols-3 gap-2">
+          <div class="border border-[#dce3de] rounded-2xl p-3">
+            <span class="text-[10px] font-bold text-[#5a6b62] uppercase block">Ventas totales</span>
+            <strong id="m-ventas-totales" class="text-base sm:text-lg text-[#0f1f17]">RD$ 0.00</strong>
+          </div>
+          <div class="border border-[#dce3de] rounded-2xl p-3">
+            <span class="text-[10px] font-bold text-[#5a6b62] uppercase block">Pagos totales</span>
+            <strong id="m-pagos-totales" class="text-base sm:text-lg text-[#0f1f17]">RD$ 0.00</strong>
+          </div>
+          <div class="border border-[#dce3de] rounded-2xl p-3">
+            <span class="text-[10px] font-bold text-[#5a6b62] uppercase block">Efectivo esperado</span>
+            <strong id="m-efectivo-esperado" class="text-base sm:text-lg text-[#143827]">RD$ 0.00</strong>
+          </div>
+        </div>
+
+        <div class="border border-[#dce3de] rounded-2xl p-4 space-y-2">
+          <div class="flex items-center gap-2 font-extrabold text-[#0f1f17]">
+            <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white text-xs flex items-center justify-center">1</span>
+            <span>RESUMEN DE VENTAS</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-[#edf1ee]"><span>Ventas al contado</span><strong id="m-ventas-contado">RD$ 0.00</strong></div>
+          <div class="flex justify-between py-1 border-b border-[#edf1ee]"><span>Ventas a crédito</span><strong id="m-ventas-credito">RD$ 0.00</strong></div>
+          <div class="flex justify-between pt-1 font-extrabold"><span>Ventas totales</span><span id="m-ventas-total-2">RD$ 0.00</span></div>
+        </div>
+
+        <div class="border border-[#dce3de] rounded-2xl p-4 space-y-2">
+          <div class="flex items-center gap-2 font-extrabold text-[#0f1f17]">
+            <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white text-xs flex items-center justify-center">2</span>
+            <span>PAGOS RECIBIDOS</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-[#edf1ee]"><span>Pago en efectivo</span><strong id="m-pago-efectivo">RD$ 0.00</strong></div>
+          <div class="flex justify-between py-1 border-b border-[#edf1ee]"><span>Pago con transferencias</span><strong id="m-pago-transfer">RD$ 0.00</strong></div>
+          <div class="flex justify-between py-1 border-b border-[#edf1ee]"><span>Bonos</span><strong id="m-pago-bonos">RD$ 0.00</strong></div>
+          <div class="flex justify-between pt-1"><span>Otros</span><strong id="m-pago-otros">RD$ 0.00</strong></div>
+        </div>
+
+        <div class="border border-[#dce3de] rounded-2xl p-4 space-y-2">
+          <div class="flex items-center gap-2 font-extrabold text-[#0f1f17]">
+            <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white text-xs flex items-center justify-center">3</span>
+            <span>CONCILIACIÓN DE EFECTIVO</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-[#edf1ee]"><span class="text-emerald-700">+ Efectivo inicial en caja</span><strong id="m-conc-inicial">RD$ 0.00</strong></div>
+          <div class="flex justify-between py-1 border-b border-[#edf1ee]"><span class="text-emerald-700">+ Pagos efectivo</span><strong id="m-conc-efectivo">RD$ 0.00</strong></div>
+          <div class="flex justify-between py-1 border-b border-[#edf1ee]"><span class="text-[#6d283a]">- Total gastos</span><strong id="m-conc-gastos">RD$ 0.00</strong></div>
+          <div class="flex justify-between pt-1.5 font-extrabold bg-[#f4f1ea] px-3 py-2 rounded-xl"><span>= Efectivo esperado en caja</span><span id="m-conc-esperado">RD$ 0.00</span></div>
+        </div>
+
+        <div class="border border-[#dce3de] rounded-2xl p-4 space-y-3">
+          <div class="flex items-center gap-2 font-extrabold text-[#0f1f17]">
+            <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white text-xs flex items-center justify-center">4</span>
+            <span>CONFIRMAR CIERRE</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-[#5a6b62] mb-1">Total efectivo contado (RD$)</label>
+              <input id="close-counted" type="number" min="0" step="0.01" placeholder="0.00" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-base font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#5a6b62] mb-1">Diferencia</label>
+              <div id="close-diff" class="w-full rounded-xl bg-[#f4f1ea] border border-[#dce3de] px-3 py-2 text-base font-extrabold text-[#143827]">RD$ 0.00</div>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#5a6b62] mb-1">Nota (opcional para diferencias)</label>
+            <textarea id="close-notes" rows="2" placeholder="Anota cualquier sobrante, faltante o detalle..." class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-[#edf1ee] bg-[#f9faf9] flex flex-wrap items-center justify-end gap-2">
+        <button id="btn-cancel-close-shift" type="button" class="px-4 py-2 rounded-xl border border-[#cbd5cf] bg-white font-bold text-xs">Cancelar</button>
+        <button id="btn-print-close-shift" type="button" class="px-4 py-2 rounded-xl border border-[#cbd5cf] bg-white font-bold text-xs">Imprimir</button>
+        <button id="btn-close-shift" type="button" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs sm:text-sm">Cerrar Caja</button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL VENTA RÁPIDA -->
@@ -459,7 +570,7 @@
       { id_cliente: 'CLI-1', nombre: 'Juan Rosario', telefono: '809-555-0110', limite_credito: 3000, saldo_pendiente: 850, ultimo_abono: 500, fecha_ultimo_abono: '2026-12-20', metodo_ultimo_abono: 'EFECTIVO', notas: 'Cliente fijo' }
     ];
 
-    let db = null, scanZoomTimer = null;
+    let db = null, scanZoomTimer = null, pendingTabAfterOpenShift = null;
     let state = {
       user: null,
       execUrl: localStorage.getItem('BORA_EXEC_URL') || '',
@@ -515,7 +626,7 @@
       });
     }
     function idbSet(k, v) { return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put({ key: k, value: v }); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
-    function idbGet(k) { return new Promise((res, rej) => { const tx = db.transaction('kv', 'readonly'); const r = tx.objectStore('kv').get(k); r.onsuccess = () => res(r.result ? r.result.value : null); r.onerror = () => rej(tx.error); }); }
+    function idbGet(k) { return new Promise((res, rej) => { const tx = db.transaction('kv', 'readonly'); const r = tx.objectStore('kv').get(k); r.onsuccess = () => res(r.result ? r.result.value : null); r.onerror = () => rej(r.error); }); }
     async function persistAll() { await idbSet('products', state.products); await idbSet('clients', state.clients); await idbSet('users', state.users); await idbSet('queue', state.queue); updateQueueBadge(); }
     function updateQueueBadge() { const b = document.getElementById('queue-count'); if (b) b.textContent = Object.values(state.queue).reduce((a, x) => a + (Array.isArray(x) ? x.length : 0), 0); }
 
@@ -585,8 +696,60 @@
       toast(`Bienvenido, ${user.nombre}`, 'success');
     }
 
+    function openShiftModal(afterTab = null) {
+      pendingTabAfterOpenShift = afterTab;
+      document.getElementById('shift-initial-cash').value = '1000';
+      document.getElementById('open-shift-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('shift-initial-cash').focus(), 50);
+    }
+
+    function openCloseShiftModal() {
+      if (!state.shift?.abierto) return toast('No hay una caja abierta.', 'warn');
+      const s = state.shift;
+      const contadoVentas = Number(s.ventas_efectivo || 0) + Number(s.ventas_transferencia || 0) + Number(s.ventas_bonos || 0) + Number(s.ventas_otros || 0);
+      const ventasTotales = contadoVentas + Number(s.ventas_credito || 0);
+      const gastos = Number(s.gastos || 0);
+      const esperado = Number(s.efectivo_inicial || 0) + Number(s.ventas_efectivo || 0) - gastos;
+
+      document.getElementById('close-range-label').textContent = `Apertura: ${new Date(s.fecha_apertura).toLocaleString('es-DO')} • Usuario: ${state.user?.nombre || ''}`;
+      document.getElementById('m-ventas-totales').textContent = fmtRD(ventasTotales);
+      document.getElementById('m-pagos-totales').textContent = fmtRD(contadoVentas);
+      document.getElementById('m-efectivo-esperado').textContent = fmtRD(esperado);
+      document.getElementById('m-ventas-contado').textContent = fmtRD(contadoVentas);
+      document.getElementById('m-ventas-credito').textContent = fmtRD(s.ventas_credito || 0);
+      document.getElementById('m-ventas-total-2').textContent = fmtRD(ventasTotales);
+      document.getElementById('m-pago-efectivo').textContent = fmtRD(s.ventas_efectivo || 0);
+      document.getElementById('m-pago-transfer').textContent = fmtRD(s.ventas_transferencia || 0);
+      document.getElementById('m-pago-bonos').textContent = fmtRD(s.ventas_bonos || 0);
+      document.getElementById('m-pago-otros').textContent = fmtRD(s.ventas_otros || 0);
+      document.getElementById('m-conc-inicial').textContent = fmtRD(s.efectivo_inicial || 0);
+      document.getElementById('m-conc-efectivo').textContent = fmtRD(s.ventas_efectivo || 0);
+      document.getElementById('m-conc-gastos').textContent = fmtRD(gastos);
+      document.getElementById('m-conc-esperado').textContent = fmtRD(esperado);
+      document.getElementById('close-counted').value = '';
+      document.getElementById('close-notes').value = '';
+      updateCloseDiff();
+      document.getElementById('close-shift-modal').classList.remove('hidden');
+    }
+
+    function updateCloseDiff() {
+      if (!state.shift?.abierto) return;
+      const s = state.shift;
+      const esperado = Number(s.efectivo_inicial || 0) + Number(s.ventas_efectivo || 0) - Number(s.gastos || 0);
+      const raw = document.getElementById('close-counted').value;
+      const counted = raw === '' ? esperado : Number(raw || 0);
+      const diff = counted - esperado;
+      const el = document.getElementById('close-diff');
+      el.textContent = (diff > 0 ? '+' : '') + fmtRD(diff);
+      el.className = `w-full rounded-xl border px-3 py-2 text-base font-extrabold ${Math.abs(diff) < 0.01 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-300 text-[#6d283a]'}`;
+    }
+
     function switchTab(tab) {
       if ((tab === 'compras' || tab === 'ajustes') && state.user?.rol !== 'ADMIN') return toast('Solo ADMIN.', 'warn');
+      if (tab === 'caja' && !(state.shift && state.shift.abierto)) {
+        openShiftModal('caja');
+        return;
+      }
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`tab-${tab}`)?.classList.remove('hidden');
       const btnInicio = document.getElementById('btn-nav-inicio');
@@ -709,7 +872,23 @@
     async function savePurchase() { const code = document.getElementById('comp-barcode').value.trim(), qty = Number(document.getElementById('comp-qty').value || 0); if (!code || qty <= 0) return toast('Datos incompletos.', 'warn'); const prod = state.products.find(p => String(p.codigo_barras) === code), costNew = Number(document.getElementById('comp-cost').value || prod?.costo || 0), priceNew = Number(document.getElementById('comp-price').value || prod?.precio || 0); state.queue.compras.push({ id_compra: uid('CMP'), fecha_hora: nowISO(), suplidor: document.getElementById('comp-suplidor').value.trim(), codigo_barras: code, cantidad: qty, costo_anterior: prod?.costo || 0, costo_nuevo: costNew, precio_anterior: prod?.precio || 0, precio_nuevo: priceNew, rol_usuario: state.user.rol, id_sync: uid('SYNC-C') }); if (prod) { prod.stock = safeStock(prod.stock) + qty; prod.costo = costNew; prod.precio = priceNew; } await persistAll(); renderPurchasesAndAdjustments(); renderProducts(); toast('Compra guardada.', 'success'); }
     async function saveAdjustment() { const code = document.getElementById('aj-barcode').value.trim(), newStock = Number(document.getElementById('aj-new').value), prod = state.products.find(p => String(p.codigo_barras) === code); if (!prod || Number.isNaN(newStock) || newStock < 0) return toast('Ajuste inválido.', 'warn'); const oldStock = safeStock(prod.stock); state.queue.ajustes_inventario.push({ id_ajuste: uid('AJ'), fecha_hora: nowISO(), codigo_barras: code, stock_anterior: oldStock, stock_nuevo: newStock, diferencia: newStock - oldStock, motivo: document.getElementById('aj-reason').value, rol_usuario: state.user.rol, id_sync: uid('SYNC-A') }); prod.stock = newStock; await persistAll(); renderPurchasesAndAdjustments(); renderProducts(); toast('Ajuste aplicado.', 'success'); }
     function renderPurchasesAndAdjustments() { document.getElementById('purchases-tbody').innerHTML = state.queue.compras.slice().reverse().map(c => `<tr><td class="py-1.5 px-2 text-xs">${c.fecha_hora.slice(0,16).replace('T',' ')}</td><td class="py-1.5 px-2">${c.suplidor||'—'}</td><td class="py-1.5 px-2 font-mono text-xs">${c.codigo_barras}</td><td class="py-1.5 px-2 font-bold">${c.cantidad}</td><td class="py-1.5 px-2">${fmtRD(c.costo_nuevo)}</td><td class="py-1.5 px-2">${fmtRD(c.precio_nuevo)}</td></tr>`).join(''); document.getElementById('adjustments-tbody').innerHTML = state.queue.ajustes_inventario.slice().reverse().map(a => `<tr><td class="py-1.5 px-2 text-xs">${a.fecha_hora.slice(0,16).replace('T',' ')}</td><td class="py-1.5 px-2 font-mono text-xs">${a.codigo_barras}</td><td class="py-1.5 px-2">${a.stock_anterior}</td><td class="py-1.5 px-2 font-bold">${a.stock_nuevo}</td><td class="py-1.5 px-2 font-bold">${a.diferencia}</td><td class="py-1.5 px-2">${a.motivo}</td></tr>`).join(''); }
-    function updateShiftUI() { const open = Boolean(state.shift && state.shift.abierto); document.getElementById('shift-status-badge').textContent = open ? 'Abierto' : 'Cerrado'; document.getElementById('open-shift-box').classList.toggle('hidden', open); document.getElementById('user-subtitle').textContent = `Usuario: ${state.user?.nombre || ''} • Turno: ${open ? 'Abierto' : 'Cerrado'}`; const s = state.shift || { efectivo_inicial:0, ventas_efectivo:0, ventas_transferencia:0, ventas_bonos:0, ventas_credito:0, ventas_otros:0 }; document.getElementById('close-cash').textContent = fmtRD(s.ventas_efectivo); document.getElementById('close-transfer').textContent = fmtRD(s.ventas_transferencia); document.getElementById('close-bonos').textContent = fmtRD(s.ventas_bonos); document.getElementById('close-credit').textContent = fmtRD(s.ventas_credito); document.getElementById('close-other').textContent = fmtRD(s.ventas_otros); const exp = Number(s.efectivo_inicial||0)+Number(s.ventas_efectivo||0); document.getElementById('close-expected').textContent = fmtRD(exp); document.getElementById('close-diff').textContent = fmtRD(Number(document.getElementById('close-counted').value||0)-exp); document.getElementById('closures-tbody').innerHTML = state.queue.cierres_caja.slice().reverse().map(ci => `<tr><td class="py-1.5 px-2 font-mono text-xs">${ci.id_cierre}</td><td class="py-1.5 px-2">${ci.rol_usuario}</td><td class="py-1.5 px-2">${fmtRD(Number(ci.efectivo_inicial)+Number(ci.ventas_efectivo))}</td><td class="py-1.5 px-2">${fmtRD(ci.efectivo_contado)}</td><td class="py-1.5 px-2 font-bold">${fmtRD(ci.diferencia_efectivo)}</td></tr>`).join(''); }
+
+    function updateShiftUI() {
+      const open = Boolean(state.shift && state.shift.abierto);
+      document.getElementById('shift-status-badge').textContent = open ? 'Abierta' : 'Cerrada';
+      document.getElementById('hist-open-box').classList.toggle('hidden', open);
+      document.getElementById('hist-active-box').classList.toggle('hidden', !open);
+      document.getElementById('btn-header-close-shift').classList.toggle('hidden', !open);
+      document.getElementById('user-subtitle').textContent = `Usuario: ${state.user?.nombre || ''} • Caja: ${open ? 'Abierta' : 'Cerrada'}`;
+      if (open) {
+        const s = state.shift;
+        const exp = Number(s.efectivo_inicial || 0) + Number(s.ventas_efectivo || 0) - Number(s.gastos || 0);
+        document.getElementById('hist-open-time').textContent = new Date(s.fecha_apertura).toLocaleString('es-DO');
+        document.getElementById('hist-initial-cash').textContent = fmtRD(s.efectivo_inicial || 0);
+        document.getElementById('hist-expected-cash').textContent = fmtRD(exp);
+      }
+      document.getElementById('closures-tbody').innerHTML = state.queue.cierres_caja.slice().reverse().map(ci => `<tr><td class="py-1.5 px-2 font-mono text-xs">${ci.id_cierre}</td><td class="py-1.5 px-2">${ci.usuario_nombre || ci.rol_usuario}</td><td class="py-1.5 px-2">${fmtRD(Number(ci.efectivo_inicial)+Number(ci.ventas_efectivo))}</td><td class="py-1.5 px-2">${fmtRD(ci.efectivo_contado)}</td><td class="py-1.5 px-2 font-bold">${fmtRD(ci.diferencia_efectivo)}</td><td class="py-1.5 px-2 text-xs text-[#5a6b62]">${ci.notas || '—'}</td></tr>`).join('');
+    }
     function renderAll() { renderCategories(); renderProducts(); renderCart(); renderClients(); renderPurchasesAndAdjustments(); updateShiftUI(); updateQueueBadge(); }
 
     async function init() {
@@ -724,6 +903,40 @@
       document.getElementById('login-pin').addEventListener('keydown', e => { if (e.key === 'Enter') attemptLogin(); });
       document.getElementById('btn-go-home').onclick = () => switchTab('inicio');
       document.getElementById('btn-nav-inicio').onclick = () => switchTab('inicio');
+      document.getElementById('btn-header-close-shift').onclick = openCloseShiftModal;
+      document.getElementById('btn-open-shift-modal').onclick = () => openShiftModal(null);
+      document.getElementById('btn-open-close-modal').onclick = openCloseShiftModal;
+      document.getElementById('btn-cancel-open-shift').onclick = () => { pendingTabAfterOpenShift = null; document.getElementById('open-shift-modal').classList.add('hidden'); };
+      document.getElementById('btn-confirm-open-shift').onclick = () => {
+        const initCash = Math.max(0, Number(document.getElementById('shift-initial-cash').value || 0));
+        state.shift = { id_cierre: uid('CIE'), fecha_apertura: nowISO(), usuario_nombre: state.user?.nombre || '', abierto: true, efectivo_inicial: initCash, ventas_efectivo: 0, ventas_transferencia: 0, ventas_bonos: 0, ventas_credito: 0, ventas_otros: 0, gastos: 0 };
+        localStorage.setItem('BORA_SHIFT', JSON.stringify(state.shift));
+        document.getElementById('open-shift-modal').classList.add('hidden');
+        updateShiftUI();
+        toast('Caja abierta.', 'success');
+        const nextTab = pendingTabAfterOpenShift;
+        pendingTabAfterOpenShift = null;
+        if (nextTab) switchTab(nextTab);
+      };
+      document.getElementById('close-counted').oninput = updateCloseDiff;
+      document.getElementById('btn-x-close-shift').onclick = () => document.getElementById('close-shift-modal').classList.add('hidden');
+      document.getElementById('btn-cancel-close-shift').onclick = () => document.getElementById('close-shift-modal').classList.add('hidden');
+      document.getElementById('btn-print-close-shift').onclick = () => window.print();
+      document.getElementById('btn-close-shift').onclick = async () => {
+        if (!state.shift?.abierto) return toast('Sin caja abierta.', 'warn');
+        const s = state.shift;
+        const esperado = Number(s.efectivo_inicial || 0) + Number(s.ventas_efectivo || 0) - Number(s.gastos || 0);
+        const raw = document.getElementById('close-counted').value;
+        const counted = raw === '' ? esperado : Number(raw || 0);
+        state.queue.cierres_caja.push({ ...s, abierto: false, fecha_cierre: nowISO(), rol_usuario: state.user.rol, usuario_nombre: state.user.nombre, efectivo_contado: counted, diferencia_efectivo: counted - esperado, notas: document.getElementById('close-notes').value.trim() });
+        state.shift = null;
+        localStorage.removeItem('BORA_SHIFT');
+        document.getElementById('close-shift-modal').classList.add('hidden');
+        await persistAll();
+        updateShiftUI();
+        switchTab('inicio');
+        toast('Caja cerrada y guardada en historial.', 'success');
+      };
       document.getElementById('btn-sync').onclick = syncQueueNow;
       document.getElementById('btn-logout').onclick = () => { state.user = null; document.getElementById('login-user').value = ''; document.getElementById('login-pin').value = ''; document.getElementById('app-shell').classList.add('hidden'); document.getElementById('login-screen').classList.remove('hidden'); };
       const barcodeInp = document.getElementById('barcode-input');
@@ -748,9 +961,6 @@
       document.getElementById('btn-save-purchase').onclick = savePurchase;
       document.getElementById('aj-barcode').oninput = () => { const p = state.products.find(x => String(x.codigo_barras) === document.getElementById('aj-barcode').value.trim()); document.getElementById('aj-current').value = p ? safeStock(p.stock) : ''; };
       document.getElementById('btn-save-adjustment').onclick = saveAdjustment;
-      document.getElementById('btn-open-shift').onclick = () => { state.shift = { id_cierre: uid('CIE'), fecha_apertura: nowISO(), abierto: true, efectivo_inicial: Number(document.getElementById('shift-initial-cash').value||0), ventas_efectivo:0, ventas_transferencia:0, ventas_bonos:0, ventas_credito:0, ventas_otros:0 }; localStorage.setItem('BORA_SHIFT', JSON.stringify(state.shift)); updateShiftUI(); toast('Turno abierto.', 'success'); };
-      document.getElementById('close-counted').oninput = updateShiftUI;
-      document.getElementById('btn-close-shift').onclick = async () => { if (!state.shift?.abierto) return toast('Sin turno abierto.', 'warn'); const counted = Number(document.getElementById('close-counted').value||0), exp = Number(state.shift.efectivo_inicial||0)+Number(state.shift.ventas_efectivo||0); state.queue.cierres_caja.push({ ...state.shift, fecha_cierre: nowISO(), rol_usuario: state.user.rol, efectivo_contado: counted, diferencia_efectivo: counted-exp, notas: document.getElementById('close-notes').value.trim() }); state.shift = null; localStorage.removeItem('BORA_SHIFT'); await persistAll(); updateShiftUI(); toast('Cierre encolado.', 'success'); };
       document.getElementById('btn-close-ticket').onclick = () => document.getElementById('ticket-modal').classList.add('hidden');
       document.getElementById('btn-done-ticket').onclick = () => document.getElementById('ticket-modal').classList.add('hidden');
       document.getElementById('btn-print-ticket').onclick = () => window.print();
