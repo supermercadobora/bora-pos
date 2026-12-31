@@ -818,26 +818,8 @@
     </div>
   </div>
 
- const DB_NAME = 'POS_BORA_DB';
-  function normalizarProducto(p) {
-  const avail = String(p.availability ?? p.activo ?? 'in stock').trim().toLowerCase();
-  return {
-    ...p,
-    nombre: p.nombre || p.title || 'Sin nombre',
-    title: p.title || p.nombre || 'Sin nombre',
-    precio: Number(p.precio ?? p.price ?? 0),
-    price: Number(p.price ?? p.precio ?? 0),
-    imagen: p.imagen || p.image_link || '',
-    image_link: p.image_link || p.imagen || '',
-    codigo: String(p.codigo || p.id || '').trim(),
-    id: String(p.id || p.codigo || '').trim(),
-    categoria: p.categoria || p['product_tags[0]'] || '',
-    availability: avail,
-    activo: (avail !== 'out of stock' && avail !== 'no' && avail !== 'false') ? 'SI' : 'NO',
-    stock: Number(p.stock ?? 0),
-    unidad: p.unidad || 'UN'
-  };
-}
+  <script>
+    const DB_NAME = 'POS_BORA_DB';
     const DB_VERSION = 1;
     const PAYMENT_METHODS = ['EFECTIVO', 'TRANSFERENCIA', 'BONO', 'CREDITO', 'OTRO'];
     const SESSION_KEY = 'BORA_SESSION_USER';
