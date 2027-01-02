@@ -5,8 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bora POS</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
@@ -204,11 +202,6 @@
             <span class="font-extrabold text-sm sm:text-base text-[#0f1f17]">Caja / POS</span>
             <span class="text-[11px] text-[#5a6b62]">Facturación y cobros</span>
           </button>
-          <button type="button" onclick="switchTab('ventas')" class="bg-white border border-[#dce3de] hover:border-[#143827] hover:shadow-md rounded-2xl p-5 text-left transition flex flex-col gap-2">
-            <span class="text-2xl">📊</span>
-            <span class="font-extrabold text-sm sm:text-base text-[#0f1f17]">Ventas</span>
-            <span class="text-[11px] text-[#5a6b62]">Historial, KPIs y créditos</span>
-          </button>
           <button type="button" onclick="switchTab('clientes')" class="bg-white border border-[#dce3de] hover:border-[#143827] hover:shadow-md rounded-2xl p-5 text-left transition flex flex-col gap-2">
             <span class="text-2xl">👥</span>
             <span class="font-extrabold text-sm sm:text-base text-[#0f1f17]">Clientes y Créditos</span>
@@ -302,151 +295,6 @@
                 <div id="items-count-label" class="text-[11px] text-[#c7d6ce]">Total de artículos: 0</div>
               </div>
               <span id="sum-total" class="text-2xl font-extrabold text-emerald-300">RD$ 0.00</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. VENTAS -->
-      <section id="tab-ventas" class="tab-panel hidden space-y-4">
-        <div class="bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="font-extrabold text-lg text-[#143827] flex items-center gap-2">
-              <i data-lucide="bar-chart-3" class="w-5 h-5"></i> Módulo de Ventas
-            </h2>
-            <p class="text-[11px] text-[#5a6b62]">Historial local y sincronizado, análisis, créditos y duplicado rápido</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="v-period" class="rounded-xl border border-[#cbd5cf] px-3 py-1.5 text-xs font-bold bg-white">
-              <option value="ALL">Todo</option>
-              <option value="TODAY">Hoy</option>
-              <option value="7D">Últimos 7 días</option>
-              <option value="30D">Últimos 30 días</option>
-            </select>
-            <input id="v-search" type="text" placeholder="Buscar factura, cliente o nota..." class="rounded-xl border border-[#cbd5cf] px-3 py-1.5 text-xs w-52 focus:outline-none focus:ring-2 focus:ring-[#1f5139]" />
-            <button id="btn-v-export-csv" type="button" class="px-3 py-1.5 rounded-xl border border-[#143827] bg-[#f4f1ea] hover:bg-[#e7e2d6] text-[#143827] text-xs font-bold flex items-center gap-1.5">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="bg-white rounded-2xl border border-[#dce3de] border-t-4 border-t-[#143827] p-4 shadow-sm">
-            <div class="flex items-center justify-between text-[11px] font-bold text-[#5a6b62] uppercase">
-              <span>Ventas Totales</span>
-              <i data-lucide="receipt" class="w-4 h-4 text-[#143827]"></i>
-            </div>
-            <div id="v-kpi-total" class="text-xl sm:text-2xl font-extrabold text-[#0f1f17] mt-1">RD$ 0.00</div>
-            <div id="v-kpi-count" class="text-[11px] text-[#5a6b62] mt-0.5">0 facturas</div>
-          </div>
-          <div class="bg-white rounded-2xl border border-[#dce3de] border-t-4 border-t-emerald-600 p-4 shadow-sm">
-            <div class="flex items-center justify-between text-[11px] font-bold text-[#5a6b62] uppercase">
-              <span>Cobrado / Pagado</span>
-              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
-            </div>
-            <div id="v-kpi-paid" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1">RD$ 0.00</div>
-            <div id="v-kpi-paid-pct" class="text-[11px] text-emerald-700 mt-0.5">0% del total</div>
-          </div>
-          <div class="bg-white rounded-2xl border border-[#dce3de] border-t-4 border-t-[#6d283a] p-4 shadow-sm">
-            <div class="flex items-center justify-between text-[11px] font-bold text-[#5a6b62] uppercase">
-              <span>Balance Pendiente</span>
-              <i data-lucide="alert-circle" class="w-4 h-4 text-[#6d283a]"></i>
-            </div>
-            <div id="v-kpi-due" class="text-xl sm:text-2xl font-extrabold text-[#6d283a] mt-1">RD$ 0.00</div>
-            <div id="v-kpi-due-count" class="text-[11px] text-[#6d283a] mt-0.5">0 créditos</div>
-          </div>
-          <div class="bg-white rounded-2xl border border-[#dce3de] border-t-4 border-t-amber-500 p-4 shadow-sm">
-            <div class="flex items-center justify-between text-[11px] font-bold text-[#5a6b62] uppercase">
-              <span>Ticket Promedio</span>
-              <i data-lucide="trending-up" class="w-4 h-4 text-amber-600"></i>
-            </div>
-            <div id="v-kpi-avg" class="text-xl sm:text-2xl font-extrabold text-[#0f1f17] mt-1">RD$ 0.00</div>
-            <div id="v-kpi-profit" class="text-[11px] text-[#5a6b62] mt-0.5">Ganancia est.: RD$ 0.00</div>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm space-y-2">
-          <div class="flex items-center justify-between text-xs font-bold">
-            <span class="text-emerald-700" id="v-bar-paid-lbl">Pagado: 0%</span>
-            <span class="text-[#6d283a]" id="v-bar-due-lbl">Balance: 0%</span>
-          </div>
-          <div class="w-full h-3.5 rounded-full bg-[#edf1ee] overflow-hidden flex">
-            <div id="v-bar-paid" class="h-full bg-emerald-600 transition-all duration-300" style="width:0%"></div>
-            <div id="v-bar-due" class="h-full bg-[#6d283a] transition-all duration-300" style="width:0%"></div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm flex flex-col">
-            <h3 class="font-extrabold text-sm text-[#143827] mb-2">Distribución por Método de Pago</h3>
-            <div class="relative h-56 flex items-center justify-center"><canvas id="chart-v-methods"></canvas></div>
-          </div>
-          <div class="bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm flex flex-col">
-            <h3 class="font-extrabold text-sm text-[#143827] mb-2">Estado de Facturas</h3>
-            <div class="relative h-56 flex items-center justify-center"><canvas id="chart-v-status"></canvas></div>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-[#dce3de] shadow-sm overflow-hidden">
-          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-[#edf1ee] bg-[#f9faf9]">
-            <div class="flex items-center gap-1.5">
-              <button type="button" data-vtab="todas" class="v-subtab px-3 py-1.5 rounded-xl text-xs font-bold bg-[#143827] text-[#f4f1ea]">Todas las Ventas</button>
-              <button type="button" data-vtab="creditos" class="v-subtab px-3 py-1.5 rounded-xl text-xs font-bold bg-[#f4f1ea] text-[#143827]">Créditos / Por Cobrar</button>
-              <button type="button" data-vtab="productos" class="v-subtab px-3 py-1.5 rounded-xl text-xs font-bold bg-[#f4f1ea] text-[#143827]">Productos Vendidos</button>
-            </div>
-            <button id="btn-v-multi-pay" type="button" class="hidden px-3.5 py-1.5 rounded-xl bg-[#6d283a] text-white text-xs font-extrabold shadow-sm">
-              Pagar seleccionadas (<span id="v-multi-count">0</span>)
-            </button>
-          </div>
-
-          <div id="vpanel-todas" class="p-4 overflow-x-auto">
-            <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="bg-[#f4f1ea] text-[#143827] border-b border-[#dce3de]">
-                <tr>
-                  <th class="py-2 px-2.5">Factura</th>
-                  <th class="py-2 px-2.5">Fecha</th>
-                  <th class="py-2 px-2.5">Cliente</th>
-                  <th class="py-2 px-2.5">Total</th>
-                  <th class="py-2 px-2.5">Estado</th>
-                  <th class="py-2 px-2.5 text-right">Acciones</th>
-                </tr>
-              </thead>
-              <tbody id="v-tbody-todas" class="divide-y divide-[#edf1ee]"></tbody>
-            </table>
-          </div>
-
-          <div id="vpanel-creditos" class="hidden p-4 overflow-x-auto">
-            <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="bg-[#f4f1ea] text-[#143827] border-b border-[#dce3de]">
-                <tr>
-                  <th class="py-2 px-2 w-8"><input id="v-chk-all" type="checkbox" class="rounded" /></th>
-                  <th class="py-2 px-2.5">Factura</th>
-                  <th class="py-2 px-2.5">Fecha</th>
-                  <th class="py-2 px-2.5">Cliente</th>
-                  <th class="py-2 px-2.5">Total</th>
-                  <th class="py-2 px-2.5">Pagado</th>
-                  <th class="py-2 px-2.5">Balance</th>
-                </tr>
-              </thead>
-              <tbody id="v-tbody-creditos" class="divide-y divide-[#edf1ee]"></tbody>
-            </table>
-          </div>
-
-          <div id="vpanel-productos" class="hidden p-4 space-y-3">
-            <input id="v-prod-search" type="text" placeholder="Buscar producto vendido por nombre o código..." class="w-full sm:w-80 rounded-xl border border-[#cbd5cf] px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#1f5139]" />
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs sm:text-sm">
-                <thead class="bg-[#f4f1ea] text-[#143827] border-b border-[#dce3de]">
-                  <tr>
-                    <th class="py-2 px-2.5">Producto</th>
-                    <th class="py-2 px-2.5 text-center">Cant.</th>
-                    <th class="py-2 px-2.5">Ingresos</th>
-                    <th class="py-2 px-2.5">Ganancia Est.</th>
-                    <th class="py-2 px-2.5">Sugerencia</th>
-                  </tr>
-                </thead>
-                <tbody id="v-tbody-productos" class="divide-y divide-[#edf1ee]"></tbody>
-              </table>
             </div>
           </div>
         </div>
@@ -958,70 +806,6 @@
     </div>
   </div>
 
-  <!-- MENÚ CONTEXTUAL 3 PUNTOS (VENTAS) -->
-  <div id="v-ctx-menu" class="hidden fixed z-[90] bg-white border border-[#dce3de] rounded-xl shadow-xl py-1.5 w-48 text-xs font-bold">
-    <button type="button" id="vctx-ticket" class="w-full text-left px-3.5 py-2 hover:bg-[#f4f1ea] flex items-center gap-2"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Ver / Imprimir Ticket</button>
-    <button type="button" id="vctx-duplicate" class="w-full text-left px-3.5 py-2 hover:bg-[#f4f1ea] flex items-center gap-2"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Duplicar Venta</button>
-    <button type="button" id="vctx-abono" class="w-full text-left px-3.5 py-2 hover:bg-[#f4f1ea] flex items-center gap-2 text-emerald-700"><i data-lucide="wallet" class="w-3.5 h-3.5"></i> Registrar Abono</button>
-    <button type="button" id="vctx-delete" class="w-full text-left px-3.5 py-2 hover:bg-rose-50 flex items-center gap-2 text-[#6d283a]"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Eliminar (Local)</button>
-  </div>
-
-  <!-- MODAL DUPLICAR VENTA -->
-  <div id="dup-sale-modal" class="hidden fixed inset-0 z-[70] bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden border border-[#dce3de] max-h-[90vh] flex flex-col">
-      <div class="px-5 py-4 text-[#f4f1ea] flex items-center justify-between" style="background:linear-gradient(90deg,#143827,#1f5139);">
-        <div>
-          <h3 class="font-extrabold text-base leading-tight">DUPLICAR VENTA</h3>
-          <p id="dup-source-label" class="text-[11px] text-emerald-100">—</p>
-        </div>
-        <button id="btn-close-dup" type="button" class="w-8 h-8 rounded-full bg-[#f4f1ea]/15 hover:bg-[#f4f1ea]/25 font-bold">✕</button>
-      </div>
-      <div class="p-4 space-y-3 overflow-y-auto flex-1">
-        <div class="flex gap-2">
-          <input id="dup-search" type="text" placeholder="Escanear código o buscar producto..." class="flex-1 rounded-xl border border-[#cbd5cf] px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#1f5139]" />
-          <button id="btn-dup-add" type="button" class="px-3.5 py-2 rounded-xl bg-[#f4f1ea] text-[#143827] font-bold text-xs">+ Agregar</button>
-        </div>
-        <div id="dup-items-list" class="divide-y divide-[#edf1ee] border border-[#dce3de] rounded-xl bg-[#f9faf9] max-h-60 overflow-y-auto"></div>
-        <div class="flex items-center justify-between bg-[#143827] text-[#f4f1ea] rounded-2xl px-4 py-3">
-          <span class="text-xs font-bold uppercase text-emerald-200">Subtotal en vivo</span>
-          <span id="dup-subtotal" class="text-xl font-extrabold text-emerald-300">RD$ 0.00</span>
-        </div>
-      </div>
-      <div class="px-5 py-3 border-t border-[#edf1ee] bg-[#f9faf9] flex justify-end gap-2">
-        <button id="btn-dup-load-pos" type="button" class="px-4 py-2 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-extrabold text-xs">Cargar en Caja / POS</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL PAGAR MÚLTIPLES FACTURAS -->
-  <div id="multi-pay-modal" class="hidden fixed inset-0 z-[70] bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border border-[#dce3de]">
-      <div class="px-5 py-4 text-[#f4f1ea] flex items-center justify-between" style="background:linear-gradient(90deg,#6d283a,#8a364c);">
-        <h3 class="font-extrabold text-base">PAGAR MÚLTIPLES FACTURAS</h3>
-        <button id="btn-close-multi-pay" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold">✕</button>
-      </div>
-      <div class="p-5 space-y-3 text-xs">
-        <p class="text-[#5a6b62]">Se aplicará el pago comenzando desde la factura más antigua seleccionada.</p>
-        <div id="multi-pay-list" class="max-h-40 overflow-y-auto border border-[#dce3de] rounded-xl divide-y divide-[#edf1ee] bg-[#f9faf9]"></div>
-        <div class="flex justify-between font-extrabold text-sm"><span>Deuda seleccionada:</span><span id="multi-pay-total-due" class="text-[#6d283a]">RD$ 0.00</span></div>
-        <div>
-          <label class="block font-semibold text-[#5a6b62] mb-1">Monto a pagar (RD$)</label>
-          <input id="multi-pay-amount" type="number" min="1" step="0.01" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-base font-bold" />
-        </div>
-        <div>
-          <label class="block font-semibold text-[#5a6b62] mb-1">Método de pago</label>
-          <select id="multi-pay-method" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 bg-white font-semibold">
-            <option value="EFECTIVO">EFECTIVO</option>
-            <option value="TRANSFERENCIA">TRANSFERENCIA</option>
-            <option value="BONO">BONO</option>
-            <option value="OTRO">OTRO</option>
-          </select>
-        </div>
-        <button id="btn-confirm-multi-pay" type="button" class="w-full py-2.5 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-extrabold text-sm">Aplicar Pago</button>
-      </div>
-    </div>
-  </div>
-
   <!-- MODAL TICKET -->
   <div id="ticket-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3 max-h-[92vh] overflow-y-auto">
@@ -1056,7 +840,6 @@
     ];
 
     let db = null, scanZoomTimer = null, pendingTabAfterOpenShift = null, activeAdjustmentBatchId = null, pendingWeightProduct = null;
-    let vCharts = { methods: null, status: null }, vCtxSaleId = null, dupDraft = [], vSelectedCredits = new Set();
     let state = {
       user: null,
       execUrl: localStorage.getItem('BORA_EXEC_URL') || '',
@@ -1343,7 +1126,6 @@
       document.getElementById(`tab-${tab}`)?.classList.remove('hidden');
       const btnInicio = document.getElementById('btn-nav-inicio');
       if (btnInicio) btnInicio.classList.toggle('hidden', tab === 'inicio');
-      if (tab === 'ventas') renderVentasTab();
     }
 
     function renderCategories() {
@@ -2011,98 +1793,6 @@
     }
     function renderAll() { renderCategories(); renderProducts(); renderCart(); renderClients(); renderAdjustmentDraft(); renderPurchasesAndAdjustments(); updateShiftUI(); updateQueueBadge(); updateHeldBadge(); }
 
-    /* MÓDULO VENTAS */
-    function getAllVentas() {
-      const q = Array.isArray(state.queue.ventas) ? state.queue.ventas : [];
-      return q.slice().sort((a, b) => new Date(b.fecha_hora) - new Date(a.fecha_hora));
-    }
-    function getSaleCreditBalance(v) {
-      const credit = (v.pagos || []).filter(p => p.metodo === 'CREDITO').reduce((a, p) => a + Number(p.monto || 0), 0);
-      return Math.max(0, credit - Number(v.abonado_extra || 0));
-    }
-    function getFilteredVentas() {
-      const period = document.getElementById('v-period')?.value || 'ALL';
-      const q = (document.getElementById('v-search')?.value || '').trim().toLowerCase();
-      const now = Date.now();
-      return getAllVentas().filter(v => {
-        const ts = new Date(v.fecha_hora).getTime();
-        if (period === 'TODAY' && new Date(v.fecha_hora).toDateString() !== new Date().toDateString()) return false;
-        if (period === '7D' && (now - ts) > 7 * 86400000) return false;
-        if (period === '30D' && (now - ts) > 30 * 86400000) return false;
-        if (!q) return true;
-        return String(v.id_venta || '').toLowerCase().includes(q)
-          || String(v.cliente_nombre || '').toLowerCase().includes(q)
-          || String(v.notas || '').toLowerCase().includes(q);
-      });
-    }
-    function renderVentasTab() {
-      const list = getFilteredVentas();
-      let total = 0, paid = 0, due = 0, profit = 0, dueCount = 0;
-      const methods = { EFECTIVO: 0, TRANSFERENCIA: 0, BONO: 0, CREDITO: 0, OTRO: 0 };
-      list.forEach(v => {
-        const t = Number(v.total || 0), bal = getSaleCreditBalance(v);
-        total += t; due += bal; paid += Math.max(0, t - bal);
-        if (bal > 0.01) dueCount++;
-        (v.pagos || []).forEach(p => { const m = methods[p.metodo] !== undefined ? p.metodo : 'OTRO'; methods[m] += Number(p.monto || 0); });
-        (v.detalles || []).forEach(d => { profit += (Number(d.precio_unitario || 0) - Number(d.costo_unitario || 0)) * Number(d.cantidad || 0); });
-      });
-      const pctPaid = total > 0 ? Math.round((paid / total) * 100) : 0;
-      const pctDue = total > 0 ? 100 - pctPaid : 0;
-      document.getElementById('v-kpi-total').textContent = fmtRD(total);
-      document.getElementById('v-kpi-count').textContent = `${list.length} facturas`;
-      document.getElementById('v-kpi-paid').textContent = fmtRD(paid);
-      document.getElementById('v-kpi-paid-pct').textContent = `${pctPaid}% del total`;
-      document.getElementById('v-kpi-due').textContent = fmtRD(due);
-      document.getElementById('v-kpi-due-count').textContent = `${dueCount} créditos`;
-      document.getElementById('v-kpi-avg').textContent = fmtRD(list.length ? total / list.length : 0);
-      document.getElementById('v-kpi-profit').textContent = `Ganancia est.: ${fmtRD(profit)}`;
-      document.getElementById('v-bar-paid-lbl').textContent = `Pagado: ${pctPaid}%`;
-      document.getElementById('v-bar-due-lbl').textContent = `Balance: ${pctDue}%`;
-      document.getElementById('v-bar-paid').style.width = `${pctPaid}%`;
-      document.getElementById('v-bar-due').style.width = `${pctDue}%`;
-      if (window.Chart) {
-        if (vCharts.methods) vCharts.methods.destroy();
-        vCharts.methods = new Chart(document.getElementById('chart-v-methods'), { type: 'doughnut', data: { labels: Object.keys(methods), datasets: [{ data: Object.values(methods), backgroundColor: ['#143827', '#1f5139', '#d97706', '#6d283a', '#64748b'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } } });
-        if (vCharts.status) vCharts.status.destroy();
-        vCharts.status = new Chart(document.getElementById('chart-v-status'), { type: 'doughnut', data: { labels: ['Pagado', 'Balance Pendiente'], datasets: [{ data: [paid, due], backgroundColor: ['#059669', '#6d283a'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } } });
-      }
-      document.getElementById('v-tbody-todas').innerHTML = list.length ? list.map(v => {
-        const bal = getSaleCreditBalance(v);
-        const badge = bal > 0.01 ? '<span class="px-2 py-0.5 rounded-full bg-[#6d283a]/15 text-[#6d283a] text-[10px] font-bold">CRÉDITO</span>' : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">PAGADA</span>';
-        return `<tr><td class="py-2 px-2.5 font-mono text-xs font-bold">${v.id_venta}</td><td class="py-2 px-2.5 text-xs">${new Date(v.fecha_hora).toLocaleString('es-DO')}</td><td class="py-2 px-2.5 font-semibold">${v.cliente_nombre || 'Cliente de paso'}</td><td class="py-2 px-2.5 font-extrabold text-[#143827]">${fmtRD(v.total)}</td><td class="py-2 px-2.5">${badge}</td><td class="py-2 px-2.5 text-right"><button type="button" onclick="openVCtxMenu(event, '${v.id_venta}')" class="px-2.5 py-1 rounded-lg hover:bg-[#f4f1ea] font-extrabold">⋮</button></td></tr>`;
-      }).join('') : '<tr><td colspan="6" class="text-center py-8 text-xs text-[#5a6b62]">No hay ventas registradas en este periodo.</td></tr>';
-      const credits = list.filter(v => getSaleCreditBalance(v) > 0.01).sort((a, b) => new Date(a.fecha_hora) - new Date(b.fecha_hora));
-      document.getElementById('v-tbody-creditos').innerHTML = credits.length ? credits.map(v => {
-        const bal = getSaleCreditBalance(v), paidV = Math.max(0, Number(v.total || 0) - bal);
-        return `<tr><td class="py-2 px-2"><input type="checkbox" ${vSelectedCredits.has(v.id_venta) ? 'checked' : ''} onchange="toggleVCredit('${v.id_venta}', this.checked)" /></td><td class="py-2 px-2.5 font-mono text-xs font-bold">${v.id_venta}</td><td class="py-2 px-2.5 text-xs">${new Date(v.fecha_hora).toLocaleDateString('es-DO')}</td><td class="py-2 px-2.5 font-semibold">${v.cliente_nombre || 'Cliente'}</td><td class="py-2 px-2.5">${fmtRD(v.total)}</td><td class="py-2 px-2.5 text-emerald-700">${fmtRD(paidV)}</td><td class="py-2 px-2.5 font-extrabold text-[#6d283a]">${fmtRD(bal)}</td></tr>`;
-      }).join('') : '<tr><td colspan="7" class="text-center py-8 text-xs text-[#5a6b62]">No hay facturas a crédito pendientes.</td></tr>';
-      updateMultiPayButton();
-      renderVentasProductos(list);
-      if (window.lucide) lucide.createIcons();
-    }
-    function renderVentasProductos(list = getFilteredVentas()) {
-      const q = (document.getElementById('v-prod-search')?.value || '').trim().toLowerCase();
-      const map = new Map();
-      list.forEach(v => (v.detalles || []).forEach(d => {
-        const k = d.codigo_barras || d.nombre, cur = map.get(k) || { nombre: d.nombre, codigo: d.codigo_barras || '', qty: 0, rev: 0, cost: 0 }, qty = Number(d.cantidad || 0);
-        cur.qty += qty; cur.rev += Number(d.subtotal_linea || qty * Number(d.precio_unitario || 0)); cur.cost += qty * Number(d.costo_unitario || 0); map.set(k, cur);
-      }));
-      const rows = Array.from(map.values()).filter(r => !q || r.nombre.toLowerCase().includes(q) || r.codigo.toLowerCase().includes(q)).sort((a, b) => b.qty - a.qty);
-      document.getElementById('v-tbody-productos').innerHTML = rows.length ? rows.map(r => {
-        const profit = r.rev - r.cost, sug = r.qty >= 5 ? '<span class="text-emerald-700 font-bold">Alta rotación</span>' : '<span class="text-amber-700 font-bold">Sugerir promo / desc.</span>';
-        return `<tr><td class="py-2 px-2.5"><div class="font-bold">${r.nombre}</div><div class="text-[10px] font-mono text-[#5a6b62]">${r.codigo}</div></td><td class="py-2 px-2.5 text-center font-bold">${r.qty}</td><td class="py-2 px-2.5 font-semibold">${fmtRD(r.rev)}</td><td class="py-2 px-2.5 font-bold ${profit >= 0 ? 'text-emerald-700' : 'text-[#6d283a]'}">${fmtRD(profit)}</td><td class="py-2 px-2.5 text-xs">${sug}</td></tr>`;
-      }).join('') : '<tr><td colspan="5" class="text-center py-6 text-xs text-[#5a6b62]">Sin datos de productos.</td></tr>';
-    }
-    function openVCtxMenu(e, saleId) { e.stopPropagation(); vCtxSaleId = saleId; const m = document.getElementById('v-ctx-menu'); m.style.left = `${Math.min(window.innerWidth - 205, e.clientX)}px`; m.style.top = `${Math.min(window.innerHeight - 170, e.clientY)}px`; m.classList.remove('hidden'); }
-    function toggleVCredit(id, checked) { if (checked) vSelectedCredits.add(id); else vSelectedCredits.delete(id); updateMultiPayButton(); }
-    function updateMultiPayButton() { const btn = document.getElementById('btn-v-multi-pay'), cnt = document.getElementById('v-multi-count'); if (cnt) cnt.textContent = vSelectedCredits.size; if (btn) btn.classList.toggle('hidden', vSelectedCredits.size === 0); }
-    function openDuplicateModal(v) { dupDraft = (v.detalles || []).map(d => ({ codigo_barras: d.codigo_barras, nombre: d.nombre, unidad: normalizeUnit(d.unidad), precio_unitario: Number(d.precio_unitario || 0), costo_unitario: Number(d.costo_unitario || 0), cantidad: Number(d.cantidad || 1), descuento_linea: 0 })); document.getElementById('dup-source-label').textContent = `Origen: ${v.id_venta} • ${v.cliente_nombre || 'Cliente de paso'}`; renderDupDraft(); document.getElementById('dup-sale-modal').classList.remove('hidden'); }
-    function renderDupDraft() {
-      let sub = 0;
-      document.getElementById('dup-items-list').innerHTML = dupDraft.length ? dupDraft.map((d, i) => { const line = d.cantidad * d.precio_unitario; sub += line; return `<div class="px-3 py-2 flex items-center justify-between gap-2 text-xs"><div class="min-w-0 flex-1"><div class="font-bold truncate">${d.nombre}</div><div class="text-[#5a6b62]">${fmtRD(d.precio_unitario)}</div></div><div class="flex items-center gap-1"><button type="button" onclick="dupDraft[${i}].cantidad=Math.max(1,dupDraft[${i}].cantidad-1);renderDupDraft()" class="w-6 h-6 rounded bg-[#e3eae5] font-bold">-</button><span class="w-8 text-center font-bold">${d.cantidad}</span><button type="button" onclick="dupDraft[${i}].cantidad++;renderDupDraft()" class="w-6 h-6 rounded bg-[#e3eae5] font-bold">+</button><button type="button" onclick="dupDraft.splice(${i},1);renderDupDraft()" class="ml-1 text-[#6d283a] font-bold">✕</button></div></div>`; }).join('') : '<p class="text-xs text-[#5a6b62] text-center py-5">Sin artículos.</p>';
-      document.getElementById('dup-subtotal').textContent = fmtRD(sub);
-    }
-
     async function init() {
       db = await openDB();
       state.products = (await idbGet('products')) || [];
@@ -2223,80 +1913,6 @@
       document.getElementById('btn-export-json').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ products: state.products, clients: state.clients, queue: state.queue, adjustmentBatches: state.adjustmentBatches }, null, 2)], { type: 'application/json' })); a.download = `respaldo-bora-${Date.now()}.json`; a.click(); };
       document.getElementById('input-import-json').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; const d = JSON.parse(await f.text()); if (Array.isArray(d.products)) state.products = d.products; if (Array.isArray(d.clients)) state.clients = d.clients; if (Array.isArray(d.adjustmentBatches)) state.adjustmentBatches = d.adjustmentBatches; if (d.queue) state.queue = { ...state.queue, ...d.queue }; await persistAll(); renderAll(); toast('Importado.', 'success'); };
       document.getElementById('btn-export-products-csv').onclick = () => { const h = ['codigo_barras','nombre','marca','categoria','unidad','url_foto','costo','precio','stock','disponibilidad','itbis','activo','actualizado_en']; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([[h.join(','), ...state.products.map(p => h.map(k => `"${String(p[k] ?? '').replace(/"/g,'""')}"`).join(','))].join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = 'productos_bora.csv'; a.click(); };
-
-      /* Eventos de Ventas */
-      document.addEventListener('click', () => document.getElementById('v-ctx-menu')?.classList.add('hidden'));
-      document.getElementById('v-period')?.addEventListener('change', renderVentasTab);
-      document.getElementById('v-search')?.addEventListener('input', renderVentasTab);
-      document.getElementById('v-prod-search')?.addEventListener('input', () => renderVentasProductos());
-      document.querySelectorAll('.v-subtab').forEach(b => b.addEventListener('click', () => {
-        const t = b.dataset.vtab;
-        document.querySelectorAll('.v-subtab').forEach(x => x.className = x.dataset.vtab === t ? 'v-subtab px-3 py-1.5 rounded-xl text-xs font-bold bg-[#143827] text-[#f4f1ea]' : 'v-subtab px-3 py-1.5 rounded-xl text-xs font-bold bg-[#f4f1ea] text-[#143827]');
-        ['todas','creditos','productos'].forEach(p => document.getElementById(`vpanel-${p}`).classList.toggle('hidden', p !== t));
-      }));
-      document.getElementById('btn-v-export-csv')?.addEventListener('click', () => {
-        const list = getFilteredVentas();
-        const csv = ['Factura,Fecha,Cliente,Total,Balance,Estado', ...list.map(v => `"${v.id_venta}","${v.fecha_hora}","${(v.cliente_nombre||'').replace(/"/g,'""')}",${v.total},${getSaleCreditBalance(v)},"${v.estado}"`)].join('\n');
-        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff'+csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'ventas_bora.csv'; a.click();
-      });
-      document.getElementById('vctx-ticket')?.addEventListener('click', () => {
-        const v = getAllVentas().find(x => x.id_venta === vCtxSaleId); if (!v) return;
-        const paid = (v.pagos || []).reduce((a, p) => a + Number(p.monto || 0), 0);
-        openTicketModal({ venta: v, paid, change: Math.max(0, paid - Number(v.total || 0)) }, `Ticket ${v.id_venta}`);
-      });
-      document.getElementById('vctx-duplicate')?.addEventListener('click', () => { const v = getAllVentas().find(x => x.id_venta === vCtxSaleId); if (v) openDuplicateModal(v); });
-      document.getElementById('vctx-abono')?.addEventListener('click', () => { const v = getAllVentas().find(x => x.id_venta === vCtxSaleId); if (!v || !v.id_cliente) return toast('Esta venta no tiene cliente asignado.', 'warn'); openAbonoModal(v.id_cliente); });
-      document.getElementById('vctx-delete')?.addEventListener('click', async () => { const idx = state.queue.ventas.findIndex(x => x.id_venta === vCtxSaleId); if (idx === -1) return; state.queue.ventas.splice(idx, 1); await persistAll(); renderVentasTab(); toast('Venta eliminada de la cola local.', 'info'); });
-      document.getElementById('btn-close-dup')?.addEventListener('click', () => document.getElementById('dup-sale-modal').classList.add('hidden'));
-      document.getElementById('btn-dup-add')?.addEventListener('click', () => {
-        const q = (document.getElementById('dup-search').value || '').trim().toLowerCase();
-        const p = state.products.find(x => String(x.codigo_barras).toLowerCase() === q || String(x.nombre).toLowerCase().includes(q));
-        if (!p) return toast('Producto no encontrado.', 'warn');
-        const ex = dupDraft.find(d => d.codigo_barras === p.codigo_barras);
-        if (ex) ex.cantidad++; else dupDraft.push({ codigo_barras: p.codigo_barras, nombre: p.nombre, unidad: normalizeUnit(p.unidad), precio_unitario: Number(p.precio || 0), costo_unitario: Number(p.costo || 0), cantidad: 1, descuento_linea: 0 });
-        document.getElementById('dup-search').value = ''; renderDupDraft();
-      });
-      document.getElementById('btn-dup-load-pos')?.addEventListener('click', () => {
-        if (!dupDraft.length) return;
-        state.cart = dupDraft.map(d => ({ ...d, seq: Date.now() + Math.random() }));
-        document.getElementById('dup-sale-modal').classList.add('hidden');
-        renderCart(); savePosDraft(); switchTab('caja'); toast('Venta duplicada cargada en Caja.', 'success');
-      });
-      document.getElementById('v-chk-all')?.addEventListener('change', (e) => {
-        vSelectedCredits.clear();
-        if (e.target.checked) getFilteredVentas().filter(v => getSaleCreditBalance(v) > 0.01).forEach(v => vSelectedCredits.add(v.id_venta));
-        renderVentasTab();
-      });
-      document.getElementById('btn-v-multi-pay')?.addEventListener('click', () => {
-        const sel = getAllVentas().filter(v => vSelectedCredits.has(v.id_venta)).sort((a, b) => new Date(a.fecha_hora) - new Date(b.fecha_hora));
-        const due = sel.reduce((a, v) => a + getSaleCreditBalance(v), 0);
-        document.getElementById('multi-pay-list').innerHTML = sel.map(v => `<div class="px-3 py-1.5 flex justify-between"><span>${v.id_venta} (${new Date(v.fecha_hora).toLocaleDateString('es-DO')})</span><strong class="text-[#6d283a]">${fmtRD(getSaleCreditBalance(v))}</strong></div>`).join('');
-        document.getElementById('multi-pay-total-due').textContent = fmtRD(due);
-        document.getElementById('multi-pay-amount').value = due.toFixed(2);
-        document.getElementById('multi-pay-modal').classList.remove('hidden');
-      });
-      document.getElementById('btn-close-multi-pay')?.addEventListener('click', () => document.getElementById('multi-pay-modal').classList.add('hidden'));
-      document.getElementById('btn-confirm-multi-pay')?.addEventListener('click', async () => {
-        let rem = Number(document.getElementById('multi-pay-amount').value || 0);
-        const metodo = document.getElementById('multi-pay-method').value;
-        if (rem <= 0) return toast('Monto inválido.', 'warn');
-        const sel = getAllVentas().filter(v => vSelectedCredits.has(v.id_venta)).sort((a, b) => new Date(a.fecha_hora) - new Date(b.fecha_hora));
-        for (const v of sel) {
-          if (rem <= 0) break;
-          const bal = getSaleCreditBalance(v), apply = Math.min(rem, bal);
-          v.abonado_extra = Number(v.abonado_extra || 0) + apply;
-          if (apply >= bal - 0.01) v.estado = 'PAGADA';
-          rem -= apply;
-          if (v.id_cliente) {
-            const cli = state.clients.find(c => String(c.id_cliente) === String(v.id_cliente));
-            if (cli) cli.saldo_pendiente = Math.max(0, Number(cli.saldo_pendiente || 0) - apply);
-            state.queue.abonos_credito.push({ id_sync: uid('ABN'), id_cliente: v.id_cliente, fecha_hora: nowISO(), monto: apply, metodo, referencia: `Pago mult. ${v.id_venta}`, rol_usuario: state.user?.rol || 'ADMIN' });
-          }
-        }
-        vSelectedCredits.clear();
-        document.getElementById('multi-pay-modal').classList.add('hidden');
-        await persistAll(); renderVentasTab(); renderClients(); toast('Pago múltiple aplicado.', 'success');
-      });
 
       try {
         const savedSession = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
