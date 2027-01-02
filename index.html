@@ -4,1926 +4,1194 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bora POS</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
     :root {
-      --bg-app: #f3f5f3;
-      --bg-card: #ffffff;
-      --text-main: #0f1f17;
-      --text-muted: #5a6b62;
-      --bora-green: #143827;
-      --bora-green-2: #1f5139;
-      --bora-cream: #f4f1ea;
-      --bora-plum: #6d283a;
-      --border: #dce3de;
+      --bg: #f6f7f5;
+      --surface: #ffffff;
+      --surface-2: #f0f3f0;
+      --ink: #16201a;
+      --muted: #5e6b62;
+      --line: #dce3dd;
+      --brand: #1f5c43;
+      --brand-2: #2d7a5a;
+      --brand-soft: #e6f1eb;
+      --ok: #1f7a4c;
+      --ok-bg: #e4f5ec;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 4px 18px rgba(22, 32, 26, 0.06);
     }
-
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg-app);
-      color: var(--text-main);
       margin: 0;
-      padding: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
     }
+    h1, h2, h3, .brand-title { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
 
-    ::-webkit-scrollbar { width: 7px; height: 7px; }
-    ::-webkit-scrollbar-thumb { background: #b8c7be; border-radius: 9999px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-
-    .pos-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
-      gap: 16px;
-      align-items: start;
+    /* Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 18px; background: var(--surface); border-bottom: 1px solid var(--line);
     }
-
-    .ticket-panel {
-      position: sticky;
-      top: 56px;
-      height: calc(100vh - 76px);
-      min-height: 520px;
-      max-height: 760px;
-      overflow: hidden;
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
+    .logo-b {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--brand); color: #fff;
+      display: grid; place-items: center; font-size: 20px; font-weight: 800;
     }
-
-    @media (max-width: 680px) {
-      .pos-layout { grid-template-columns: 1fr; }
-      .ticket-panel { position: static; height: auto; max-height: none; overflow: visible; }
+    .nav-main { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nav-btn {
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      padding: 8px 14px; border-radius: 10px; font-weight: 600; cursor: pointer;
     }
+    .nav-btn:hover { background: var(--surface-2); color: var(--ink); }
+    .nav-btn.active { background: var(--brand-soft); color: var(--brand); border-color: #bfe0cf; }
 
-    @keyframes scanPop {
-      from { transform: scale(0.76); opacity: 0; }
-      to   { transform: scale(1); opacity: 1; }
+    .status-pill {
+      font-size: 12px; padding: 6px 10px; border-radius: 999px;
+      background: var(--surface-2); color: var(--muted); font-weight: 600;
     }
+    .status-pill.ok { background: var(--ok-bg); color: var(--ok); }
+    .status-pill.warn { background: var(--warn-bg); color: var(--warn); }
 
-    .ticket-preview {
-      font-family: 'Courier New', Courier, monospace;
-      background: #fff;
-      color: #111;
-      border: 1px dashed #94a3b8;
-      font-size: 13.5px;
+    .wrap { max-width: 1380px; margin: 18px auto; padding: 0 16px 40px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
     }
-    .ticket-preview .tk-muted { font-size: 13px; color: #222; }
-    .ticket-preview .tk-bold  { font-size: 14px; font-weight: 700; }
-    .ticket-preview .tk-total { font-size: 18px; font-weight: 800; }
-    .ticket-preview .tk-wa    { font-size: 16px; font-weight: 800; }
+    .subtabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .subtab {
+      border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+      padding: 8px 14px; border-radius: 999px; font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .subtab.active { background: var(--brand); color: #fff; border-color: var(--brand); }
 
-    @media print {
-      body * { visibility: hidden !important; }
-      body.printing-inventory #inv-print-area,
-      body.printing-inventory #inv-print-area * { visibility: visible !important; }
-      body.printing-inventory #inv-print-area {
-        position: fixed !important;
-        left: 0 !important;
-        top: 0 !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 16px !important;
-        background: #fff !important;
-        color: #0f1f17 !important;
-        max-height: none !important;
-        overflow: visible !important;
-        border: none !important;
-        box-shadow: none !important;
-      }
-      body:not(.printing-inventory) #print-area,
-      body:not(.printing-inventory) #print-area *,
-      body:not(.printing-inventory) #close-print-area,
-      body:not(.printing-inventory) #close-print-area * { visibility: visible !important; }
-      body:not(.printing-inventory) #print-area,
-      body:not(.printing-inventory) #close-print-area {
-        position: fixed !important;
-        left: 0 !important;
-        top: 0 !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        border: none !important;
-        box-shadow: none !important;
-      }
+    /* KPIs */
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .kpi { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; background: var(--surface); }
+    .kpi .lbl { font-size: 12px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi .val { font-size: 24px; font-weight: 800; margin-top: 4px; color: var(--brand); }
+    .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .bar-track { height: 12px; border-radius: 999px; background: #e5e7eb; overflow: hidden; margin-top: 8px; }
+    .bar-fill { height: 100%; background: var(--brand-2); }
+
+    /* Filters */
+    .filters {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px; align-items: end; margin-bottom: 12px;
     }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--line);
+      border-radius: 10px; font-family: inherit; font-size: 14px; background: #fff; color: var(--ink);
+    }
+    .seg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .seg button {
+      flex: 1; border: 0; background: #fff; padding: 9px 8px; font-size: 13px;
+      font-weight: 600; cursor: pointer; color: var(--muted);
+    }
+    .seg button.active { background: var(--brand); color: #fff; }
+
+    .actions-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .btn {
+      border: 1px solid var(--line); background: #fff; color: var(--ink);
+      padding: 9px 13px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { background: var(--surface-2); }
+    .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn-primary:hover { background: var(--brand-2); }
+    .btn-warn { background: var(--warn-bg); color: var(--warn); border-color: #fcd34d; }
+    .btn-danger { background: var(--bad-bg); color: var(--bad); border-color: #fca5a5; }
+    .hidden { display: none !important; }
+
+    /* Dropdown */
+    .dropdown { position: relative; display: inline-block; }
+    .dropdown-menu {
+      position: absolute; right: 0; top: 110%; min-width: 180px;
+      background: #fff; border: 1px solid var(--line); border-radius: 10px;
+      box-shadow: var(--shadow); padding: 6px; z-index: 40; display: none;
+    }
+    .dropdown-menu.open { display: block; }
+    .dropdown-menu button {
+      width: 100%; text-align: left; border: 0; background: transparent;
+      padding: 8px 10px; border-radius: 8px; font-size: 13px; cursor: pointer;
+    }
+    .dropdown-menu button:hover { background: var(--surface-2); }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    th { background: var(--surface-2); font-weight: 700; color: var(--ink); white-space: nowrap; }
+    tfoot td { background: #f8faf8; font-weight: 700; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
+    .badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .badge.bad { background: var(--bad-bg); color: var(--bad); }
+
+    /* Charts */
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+    .pie-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+    .pie-wrap { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .pie {
+      width: 124px; height: 124px; border-radius: 50%; cursor: pointer;
+      border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.08); flex-shrink: 0;
+    }
+    .legend { flex: 1; min-width: 130px; font-size: 12px; }
+    .legend-item { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; cursor: pointer; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    /* POS grid */
+    .pos-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 14px; }
+    @media (max-width: 900px) { .pos-grid { grid-template-columns: 1fr; } }
+    .prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+    .prod-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px; cursor: pointer; background: #fff; }
+    .prod-card:hover { border-color: var(--brand); }
+    .prod-card img { width: 100%; height: 84px; object-fit: cover; border-radius: 8px; background: var(--surface-2); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 19, 0.5);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: var(--radius); max-width: 920px; width: 100%;
+      max-height: 90vh; overflow: auto; border: 1px solid var(--line); box-shadow: var(--shadow);
+    }
+    .modal-hd {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: #fff;
+    }
+    .modal-bd { padding: 16px; }
+    .two-col { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
+    @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
+    .toast {
+      position: fixed; bottom: 18px; right: 18px; background: var(--ink); color: #fff;
+      padding: 10px 14px; border-radius: 10px; font-size: 13px; z-index: 80; display: none;
+    }
+    .toast.show { display: block; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col text-[#0f1f17]">
-
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
-
-  <!-- ZOOM AL ESCANEAR / SELECCIONAR -->
-  <div id="scanZoomOverlay" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,31,23,0.78); backdrop-filter:blur(4px); align-items:center; justify-content:center;">
-    <div style="background:#fff; border-radius:20px; padding:20px; text-align:center; max-width:340px; width:90%; box-shadow:0 20px 50px rgba(0,0,0,0.4); animation:scanPop 0.18s ease-out;">
-      <img id="scanZoomImg" src="" alt="" style="width:240px; height:240px; object-fit:contain; background:#fff; border-radius:14px; margin:0 auto 10px; display:block;" />
-      <div id="scanZoomNombre" style="font-size:18px; font-weight:700; color:#0f1f17;"></div>
-      <div id="scanZoomPrecio" style="font-size:22px; font-weight:800; color:#143827; margin-top:4px;"></div>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-b">b</div>
+      <span class="brand-title">Bora</span>
     </div>
-  </div>
+    <nav class="nav-main" id="mainNav">
+      <button class="nav-btn" data-view="caja">Caja</button>
+      <button class="nav-btn active" data-view="ventas">Ventas</button>
+      <button class="nav-btn" data-view="historial">Historial</button>
+      <button class="nav-btn" data-view="config">Configuración</button>
+    </nav>
+    <div class="status-pill warn" id="syncStatus">Sin URL / Local</div>
+  </header>
 
-  <!-- LOGIN POR PIN -->
-  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4" style="background:linear-gradient(135deg,#0b1d14 0%,#143827 55%,#1f5139 100%);">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-7 border border-[#dce3de]">
-      <div class="flex flex-col items-center justify-center mb-6">
-        <img id="login-logo-img"
-          src="https://supermercadobora.github.io/catalogo-bora/logo_b.png"
-          alt="B"
-          onerror="this.style.display='none'; document.getElementById('login-logo-fallback').classList.remove('hidden');"
-          class="w-16 h-16 rounded-2xl object-cover border border-[#143827]/20 shadow-md" />
-        <div id="login-logo-fallback" class="hidden w-16 h-16 rounded-2xl bg-[#143827] text-[#f4f1ea] flex items-center justify-center font-extrabold text-3xl shadow-md">B</div>
+  <main class="wrap">
+    <!-- VISTA: CAJA -->
+    <section id="view-caja" class="card hidden">
+      <div class="actions-row">
+        <h2 style="margin:0;">Caja Bora</h2>
+        <button class="btn" id="btnRefreshCatalog">Actualizar catálogo</button>
       </div>
-
-      <label class="block text-xs font-semibold text-[#5a6b62] uppercase tracking-wider mb-1">Usuario</label>
-      <input id="login-user" type="text" autocomplete="off" placeholder="Escribe tu usuario..."
-        class="w-full rounded-xl border border-[#cbd5cf] px-3.5 py-2.5 text-sm font-medium bg-white mb-4 focus:outline-none focus:ring-2 focus:ring-[#1f5139]" />
-
-      <label class="block text-xs font-semibold text-[#5a6b62] uppercase tracking-wider mb-1">PIN de Acceso</label>
-      <input id="login-pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••"
-        class="w-full rounded-xl border border-[#cbd5cf] px-4 py-3 text-center text-2xl tracking-[0.5em] font-bold mb-4 focus:outline-none focus:ring-2 focus:ring-[#1f5139]" />
-
-      <div class="grid grid-cols-3 gap-2 mb-4">
-        <button type="button" data-pin="1" class="pin-key py-3 rounded-xl bg-[#f3f5f3] hover:bg-[#e3eae5] font-bold text-lg">1</button>
-        <button type="button" data-pin="2" class="pin-key py-3 rounded-xl bg-[#f3f5f3] hover:bg-[#e3eae5] font-bold text-lg">2</button>
-        <button type="button" data-pin="3" class="pin-key py-3 rounded-xl bg-[#f3f5f3] hover:bg-[#e3eae5] font-bold text-lg">3</button>
-        <button type="button" data-pin="4" class="pin-key py-3 rounded-xl bg-[#f3f5f3] hover:bg-[#e3eae5] font-bold text-lg">4</button>
-        <button type="button" data-pin="5" class="pin-key py-3 rounded-xl bg-[#f3f5f3] hover:bg-[#e3eae5] font-bold text-lg">5</button>
-        <button type="button" data-pin="6" class="pin-key py-3 rounded-xl bg-[#f3f5f3] hover:bg-[#e3eae5] font-bold text-lg">6</button>
-        <button type="button" data-pin="7" class="pin-key py-3 rounded-xl bg-[#f3f5f3] hover:bg-[#e3eae5] font-bold text-lg">7</button>
-        <button type="button" data-pin="8" class="pin-key py-3 rounded-xl bg-[#f3f5f3] hover:bg-[#e3eae5] font-bold text-lg">8</button>
-        <button type="button" data-pin="9" class="pin-key py-3 rounded-xl bg-[#f3f5f3] hover:bg-[#e3eae5] font-bold text-lg">9</button>
-        <button type="button" id="pin-clear" class="py-3 rounded-xl bg-[#6d283a]/10 text-[#6d283a] hover:bg-[#6d283a]/20 font-bold text-sm">Borrar</button>
-        <button type="button" data-pin="0" class="pin-key py-3 rounded-xl bg-[#f3f5f3] hover:bg-[#e3eae5] font-bold text-lg">0</button>
-        <button type="button" id="pin-enter" class="py-3 rounded-xl bg-[#143827] text-[#f4f1ea] hover:bg-[#1f5139] font-bold text-sm">Entrar</button>
-      </div>
-
-      <p id="login-error" class="text-xs text-[#6d283a] font-medium text-center min-h-[18px]"></p>
-    </div>
-  </div>
-
-  <!-- APP PRINCIPAL -->
-  <div id="app-shell" class="hidden min-h-screen flex flex-col">
-    <header class="sticky top-0 z-30 bg-white border-b border-[#dce3de] px-3 py-1.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <button id="btn-go-home" type="button" class="flex items-center gap-2 px-1.5 py-1 rounded-xl hover:bg-[#f3f5f3] transition" title="Volver al Inicio">
-          <img id="header-logo-img"
-            src="https://supermercadobora.github.io/catalogo-bora/logo_b.png"
-            alt="B"
-            onerror="this.style.display='none'; document.getElementById('header-logo-fallback').classList.remove('hidden');"
-            class="w-7 h-7 rounded-lg object-cover border border-[#143827]/20" />
-          <span id="header-logo-fallback" class="hidden w-7 h-7 rounded-lg bg-[#143827] text-[#f4f1ea] flex items-center justify-center font-extrabold text-sm">B</span>
-        </button>
-        <span id="role-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#143827]/10 text-[#143827] whitespace-nowrap">ADMIN</span>
-        <span id="user-subtitle" class="text-[11px] text-[#5a6b62] truncate hidden sm:inline">Usuario: justen • Caja: Cerrada</span>
-      </div>
-
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btn-nav-inicio" type="button" class="hidden text-xs font-bold px-2.5 py-1 rounded-lg bg-[#f4f1ea] text-[#143827] hover:bg-[#e7e2d6]">← Inicio</button>
-        <button id="btn-header-close-shift" type="button" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#6d283a] text-white hover:bg-[#531d2c]">Cerrar Caja</button>
-        <span id="net-status" class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-full bg-emerald-100 text-emerald-800">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Online
-        </span>
-        <button id="btn-sync" type="button" class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#143827] text-[#f4f1ea] hover:bg-[#1f5139] transition">
-          <span>Sync</span>
-          <span id="queue-count" class="px-1.5 py-0.2 rounded-full bg-amber-300 text-[#0f1f17] text-[10px]">0</span>
-        </button>
-        <button id="btn-logout" type="button" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-[#cbd5cf] text-[#0f1f17] hover:bg-[#f3f5f3]">Salir</button>
-      </div>
-    </header>
-
-    <main class="flex-1 p-3 sm:p-5 max-w-[1600px] w-full mx-auto">
-
-      <!-- 0. PANTALLA DE INICIO -->
-      <section id="tab-inicio" class="tab-panel max-w-4xl mx-auto py-4 sm:py-8">
-        <div class="text-center mb-6">
-          <h2 class="text-2xl font-extrabold text-[#143827]">Menú Principal</h2>
-          <p class="text-xs text-[#5a6b62] mt-1">Selecciona un módulo para comenzar</p>
+      <div class="pos-grid">
+        <div>
+          <input type="text" id="cajaSearch" placeholder="Buscar o escanear código de barras..." />
+          <div class="prod-grid" id="cajaProducts"></div>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
-          <button type="button" onclick="switchTab('caja')" class="bg-white border border-[#dce3de] hover:border-[#143827] hover:shadow-md rounded-2xl p-5 text-left transition flex flex-col gap-2">
-            <span class="text-2xl">🛒</span>
-            <span class="font-extrabold text-sm sm:text-base text-[#0f1f17]">Caja / POS</span>
-            <span class="text-[11px] text-[#5a6b62]">Facturación y cobros</span>
-          </button>
-          <button type="button" onclick="switchTab('clientes')" class="bg-white border border-[#dce3de] hover:border-[#143827] hover:shadow-md rounded-2xl p-5 text-left transition flex flex-col gap-2">
-            <span class="text-2xl">👥</span>
-            <span class="font-extrabold text-sm sm:text-base text-[#0f1f17]">Clientes y Créditos</span>
-            <span class="text-[11px] text-[#5a6b62]">Cartera y abonos</span>
-          </button>
-          <button type="button" data-admin-only="true" onclick="switchTab('compras')" class="bg-white border border-[#dce3de] hover:border-[#143827] hover:shadow-md rounded-2xl p-5 text-left transition flex flex-col gap-2">
-            <span class="text-2xl">📦</span>
-            <span class="font-extrabold text-sm sm:text-base text-[#0f1f17]">Compras</span>
-            <span class="text-[11px] text-[#5a6b62]">Entrada de mercancía</span>
-          </button>
-          <button type="button" data-admin-only="true" onclick="switchTab('ajustes')" class="bg-white border border-[#dce3de] hover:border-[#143827] hover:shadow-md rounded-2xl p-5 text-left transition flex flex-col gap-2">
-            <span class="text-2xl">📋</span>
-            <span class="font-extrabold text-sm sm:text-base text-[#0f1f17]">Ajustes</span>
-            <span class="text-[11px] text-[#5a6b62]">Conteo físico y mermas</span>
-          </button>
-          <button type="button" onclick="switchTab('cierre')" class="bg-white border border-[#dce3de] hover:border-[#143827] hover:shadow-md rounded-2xl p-5 text-left transition flex flex-col gap-2">
-            <span class="text-2xl">🧾</span>
-            <span class="font-extrabold text-sm sm:text-base text-[#0f1f17]">Historial de Caja</span>
-            <span class="text-[11px] text-[#5a6b62]">Cajas abiertas y cierres</span>
-          </button>
-          <button type="button" onclick="switchTab('config')" class="bg-white border border-[#dce3de] hover:border-[#143827] hover:shadow-md rounded-2xl p-5 text-left transition flex flex-col gap-2">
-            <span class="text-2xl">⚙️</span>
-            <span class="font-extrabold text-sm sm:text-base text-[#0f1f17]">Configuración</span>
-            <span class="text-[11px] text-[#5a6b62]">URL /exec e impresora</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- 1. CAJA / POS -->
-      <section id="tab-caja" class="tab-panel hidden pos-layout">
-        <div class="bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm flex flex-col h-[calc(100vh-76px)] min-h-[520px] max-h-[760px]">
-          <div class="flex flex-col sm:flex-row gap-2.5 mb-3 shrink-0">
-            <div class="relative flex-1">
-              <input id="barcode-input" type="text" autocomplete="off"
-                placeholder="Escanear código de barras (Enter agrega) o buscar por nombre / marca..."
-                class="w-full rounded-xl border border-[#cbd5cf] pl-3.5 pr-20 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1f5139]" />
-              <button id="btn-clear-search" type="button" class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#5a6b62] hover:text-[#0f1f17] px-2 py-1">Limpiar</button>
-            </div>
-            <button id="btn-venta-rapida" type="button" class="px-3.5 py-2.5 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] text-xs font-bold whitespace-nowrap">+ Venta Rápida</button>
-            <button id="btn-hold-sale" type="button" class="px-3.5 py-2.5 rounded-xl bg-[#f4f1ea] hover:bg-[#e7e2d6] text-xs font-bold text-[#143827] whitespace-nowrap">Guardar Ticket</button>
-            <button id="btn-open-held" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#143827]/25 bg-white hover:bg-[#f4f1ea] text-xs font-bold text-[#143827] whitespace-nowrap">
-              <span>Ventas guardadas</span>
-              <span id="held-count" class="px-1.5 py-0.5 rounded-full bg-[#143827] text-[#f4f1ea] text-[10px]">0</span>
-            </button>
+        <div class="card" style="box-shadow:none;">
+          <h3 style="margin-top:0;">Ticket actual</h3>
+          <div style="margin-bottom:8px;">
+            <label>Cliente</label>
+            <select id="cajaCliente"><option value="Cliente de paso">Cliente de paso</option></select>
           </div>
-
-          <div id="category-pills" class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-3 shrink-0"></div>
-          <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 flex-1 overflow-y-auto pr-1"></div>
-        </div>
-
-        <div class="ticket-panel bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm flex flex-col gap-3">
-          <div class="flex items-center gap-1.5 shrink-0">
-            <input id="client-search-input" type="text" autocomplete="off" list="clients-datalist"
-              placeholder="Buscar cliente por nombre o teléfono..."
-              class="flex-1 rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1f5139]" />
-            <datalist id="clients-datalist"></datalist>
-            <button id="btn-clear-client" type="button" class="px-3 py-2 rounded-xl border border-[#cbd5cf] bg-[#f4f1ea] hover:bg-[#e7e2d6] text-xs font-bold text-[#143827] whitespace-nowrap">Limpiar</button>
-            <select id="cart-client" class="hidden">
-              <option value="">Consumidor Final / Contado</option>
-            </select>
-          </div>
-
-          <div id="cart-items" class="divide-y divide-[#edf1ee] flex-1 min-h-0 overflow-y-auto border border-[#edf1ee] rounded-xl px-2.5 bg-[#f9faf9]">
-            <p class="text-xs text-[#5a6b62] text-center py-8">Escanea o selecciona un producto para iniciar.</p>
-          </div>
-
-          <input id="cart-discount" type="hidden" value="0" />
-          <input id="cart-shipping" type="hidden" value="0" />
-
-          <div class="space-y-2 shrink-0">
-            <div class="grid grid-cols-3 gap-1.5">
-              <button id="btn-preview-ticket" type="button" class="py-2 rounded-xl border border-[#cbd5cf] bg-white hover:bg-[#f3f5f3] font-bold text-[11px] text-[#0f1f17] truncate">Vista Ticket</button>
-              <button id="btn-open-discount" type="button" class="py-2 rounded-xl border border-[#143827]/30 bg-[#f4f1ea] hover:bg-[#e7e2d6] font-bold text-[11px] text-[#143827] truncate">Descuento</button>
-              <button id="btn-open-shipping" type="button" class="py-2 rounded-xl border border-[#143827]/30 bg-[#f4f1ea] hover:bg-[#e7e2d6] font-bold text-[11px] text-[#143827] truncate">Envío</button>
-            </div>
-            <button id="btn-checkout" type="button" class="w-full py-3 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-extrabold text-sm shadow-md">Cobrar Venta</button>
-          </div>
-
-          <div class="bg-[#143827] text-[#f4f1ea] rounded-2xl p-3.5 shrink-0">
-            <div id="discount-summary-row" class="hidden flex justify-between text-amber-300 text-xs mb-1">
-              <span id="discount-summary-label">Descuento</span>
-              <span id="sum-discount">-RD$ 0.00</span>
-            </div>
-            <div id="shipping-summary-row" class="hidden flex justify-between text-emerald-200 text-xs mb-1">
-              <span>Envío</span>
-              <span id="sum-shipping">+RD$ 0.00</span>
-            </div>
-            <div class="flex justify-between items-baseline">
-              <div>
-                <div class="font-bold text-sm leading-tight">TOTAL A PAGAR</div>
-                <div id="items-count-label" class="text-[11px] text-[#c7d6ce]">Total de artículos: 0</div>
-              </div>
-              <span id="sum-total" class="text-2xl font-extrabold text-emerald-300">RD$ 0.00</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- CLIENTES Y CRÉDITOS -->
-      <section id="tab-clientes" class="tab-panel hidden grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-4 bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm space-y-3">
-          <h2 class="font-extrabold text-base">Crear / Editar Cliente</h2>
-          <input id="cli-id" type="hidden" />
-          <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Nombre completo *</label><input id="cli-nombre" type="text" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm" /></div>
-          <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Teléfono</label><input id="cli-telefono" type="text" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm" /></div>
-          <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Límite de crédito (RD$)</label><input id="cli-limite" type="number" min="0" step="50" value="2000" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm" /></div>
-          <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Notas</label><input id="cli-notas" type="text" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm" /></div>
-          <div class="flex gap-2">
-            <button id="btn-save-client" type="button" class="flex-1 py-2.5 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-bold text-sm">Guardar Cliente</button>
-            <button id="btn-reset-client" type="button" class="px-3 py-2.5 rounded-xl border border-[#cbd5cf] text-xs font-semibold">Limpiar</button>
-          </div>
-        </div>
-        <div class="lg:col-span-8 bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h2 class="font-extrabold text-base">Cartera de Clientes y Último Abono</h2>
-            <input id="cli-search" type="text" placeholder="Buscar cliente..." class="rounded-xl border border-[#cbd5cf] px-3 py-1.5 text-sm" />
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="bg-[#f4f1ea] text-[#143827] border-b border-[#dce3de]">
-                <tr><th class="py-2 px-2.5">Cliente</th><th class="py-2 px-2.5">Límite</th><th class="py-2 px-2.5">Saldo Pendiente</th><th class="py-2 px-2.5">Último Abono</th><th class="py-2 px-2.5 text-right">Acciones</th></tr>
-              </thead>
-              <tbody id="clients-tbody" class="divide-y divide-[#edf1ee]"></tbody>
+          <div class="table-wrap" style="margin-bottom:10px;">
+            <table>
+              <thead><tr><th>Producto</th><th>Cant.</th><th>Subtotal</th><th></th></tr></thead>
+              <tbody id="cajaCartBody"></tbody>
             </table>
           </div>
-        </div>
-      </section>
-
-      <!-- COMPRAS -->
-      <section id="tab-compras" class="tab-panel hidden grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-5 bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm space-y-3">
-          <h2 class="font-extrabold text-base">Registrar Entrada de Mercancía</h2>
-          <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Suplidor</label><input id="comp-suplidor" type="text" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm" /></div>
-          <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Código de barras *</label><input id="comp-barcode" type="text" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm" /></div>
-          <div class="grid grid-cols-3 gap-2">
-            <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Cant. *</label><input id="comp-qty" type="number" min="1" value="1" class="w-full rounded-xl border border-[#cbd5cf] px-2.5 py-2 text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Costo</label><input id="comp-cost" type="number" min="0" step="0.01" class="w-full rounded-xl border border-[#cbd5cf] px-2.5 py-2 text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Precio</label><input id="comp-price" type="number" min="0" step="0.01" class="w-full rounded-xl border border-[#cbd5cf] px-2.5 py-2 text-sm" /></div>
-          </div>
-          <button id="btn-save-purchase" type="button" class="w-full py-2.5 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-bold text-sm">Guardar Compra y Actualizar Stock</button>
-        </div>
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm">
-          <h2 class="font-extrabold text-base mb-3">Compras en Cola / Historial Local</h2>
-          <div class="overflow-x-auto"><table class="w-full text-left text-xs sm:text-sm"><thead class="bg-[#f4f1ea] text-[#143827]"><tr><th class="py-2 px-2">Fecha</th><th class="py-2 px-2">Suplidor</th><th class="py-2 px-2">Código</th><th class="py-2 px-2">Cant.</th><th class="py-2 px-2">Costo</th><th class="py-2 px-2">Precio</th></tr></thead><tbody id="purchases-tbody" class="divide-y divide-[#edf1ee]"></tbody></table></div>
-        </div>
-      </section>
-
-      <!-- AJUSTES POR LOTE -->
-      <section id="tab-ajustes" class="tab-panel hidden space-y-4">
-        <div class="bg-white rounded-2xl border border-[#dce3de] p-4 sm:p-5 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="filters">
             <div>
-              <h2 class="font-extrabold text-base text-[#143827]">Conteo Físico / Ajuste por Lote</h2>
-              <p class="text-[11px] text-[#5a6b62]">Escanea varios productos para armar la lista. Los últimos aparecen arriba. Elimina los que estén correctos antes de aplicar.</p>
-            </div>
-            <span id="aj-draft-count" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#f4f1ea] text-[#143827]">0 en lista</span>
-          </div>
-
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input id="aj-barcode" type="text" autocomplete="off"
-              placeholder="Escanear código de barras o escribir y presionar Enter..."
-              class="flex-1 rounded-xl border border-[#cbd5cf] px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#1f5139]" />
-            <button id="btn-aj-add" type="button" class="px-4 py-2.5 rounded-xl bg-[#f4f1ea] hover:bg-[#e7e2d6] text-[#143827] font-bold text-xs whitespace-nowrap">+ Agregar</button>
-          </div>
-
-          <div class="border border-[#dce3de] rounded-xl overflow-hidden">
-            <div class="bg-[#f4f1ea] text-[#143827] text-[11px] font-bold uppercase px-3 py-2 grid grid-cols-12 gap-2 items-center">
-              <div class="col-span-4">Producto</div>
-              <div class="col-span-3">Código</div>
-              <div class="col-span-2 text-center">Actual</div>
-              <div class="col-span-2 text-center">Nuevo</div>
-              <div class="col-span-1 text-right">Quitar</div>
-            </div>
-            <div id="aj-draft-list" class="divide-y divide-[#edf1ee] max-h-80 overflow-y-auto bg-white">
-              <p class="text-xs text-[#5a6b62] text-center py-6">Escanea un producto para iniciar la lista de conteo.</p>
-            </div>
-          </div>
-
-          <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-end">
-            <div class="flex-1">
-              <label class="block text-xs font-semibold text-[#5a6b62] mb-1">Motivo del ajuste</label>
-              <select id="aj-reason" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2.5 text-sm bg-white">
-                <option value="CONTEO">CONTEO FÍSICO</option>
-                <option value="MERMA">MERMA / DAÑO</option>
-                <option value="ROBO">PÉRDIDA / EXTRAVÍO</option>
-                <option value="CORRECCION">CORRECCIÓN INICIAL</option>
+              <label>Método</label>
+              <select id="cajaMetodo">
+                <option>Efectivo</option><option>Transferencia</option><option>Bonos</option><option>Crédito</option>
               </select>
             </div>
-            <button id="btn-aj-clear" type="button" class="px-4 py-2.5 rounded-xl border border-[#cbd5cf] bg-white hover:bg-[#f3f5f3] font-bold text-xs text-[#5a6b62]">Limpiar lista</button>
-            <button id="btn-save-adjustment" type="button" class="px-5 py-2.5 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-extrabold text-sm shadow">Aplicar Ajuste de Inventario</button>
+            <div>
+              <label>Pagado (RD$)</label>
+              <input type="number" id="cajaPagado" step="0.01" min="0" value="0" />
+            </div>
+          </div>
+          <div class="actions-row">
+            <strong>Total: <span id="cajaTotal">RD$0.00</span></strong>
+            <button class="btn btn-primary" id="btnCobrarCaja">Cobrar y guardar</button>
           </div>
         </div>
-
-        <div class="bg-white rounded-2xl border border-[#dce3de] p-4 sm:p-5 shadow-sm">
-          <h2 class="font-extrabold text-base text-[#143827] mb-3">Resumen de Inventarios Aplicados</h2>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="bg-[#f4f1ea] text-[#143827] border-b border-[#dce3de]">
-                <tr>
-                  <th class="py-2 px-2.5">Fecha</th>
-                  <th class="py-2 px-2.5">N.º Inventario</th>
-                  <th class="py-2 px-2.5">Prod. con Dif.</th>
-                  <th class="py-2 px-2.5">Dif. Total</th>
-                  <th class="py-2 px-2.5 text-right">Detalle</th>
-                </tr>
-              </thead>
-              <tbody id="adjustments-tbody" class="divide-y divide-[#edf1ee]"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- HISTORIAL DE CAJA -->
-      <section id="tab-cierre" class="tab-panel hidden grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-5 bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="font-extrabold text-base">Estado de Caja</h2>
-            <span id="shift-status-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#f4f1ea] text-[#143827]">Cerrada</span>
-          </div>
-          <div id="hist-open-box" class="bg-[#f4f1ea] border border-[#dce3de] rounded-xl p-3 space-y-2">
-            <p class="text-xs text-[#5a6b62]">No hay una caja abierta en este momento.</p>
-            <button id="btn-open-shift-modal" type="button" class="w-full py-2.5 rounded-xl bg-[#143827] text-[#f4f1ea] font-bold text-sm">Abrir Caja</button>
-          </div>
-          <div id="hist-active-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2 text-xs">
-            <div class="flex justify-between"><span>Apertura:</span><strong id="hist-open-time">—</strong></div>
-            <div class="flex justify-between"><span>Efectivo inicial:</span><strong id="hist-initial-cash">RD$ 0.00</strong></div>
-            <div class="flex justify-between"><span>Efectivo esperado:</span><strong id="hist-expected-cash" class="text-[#143827]">RD$ 0.00</strong></div>
-            <button id="btn-open-close-modal" type="button" class="w-full py-2.5 rounded-xl bg-[#6d283a] text-white font-bold text-sm mt-1">Cerrar Caja (Ver Cuadre)</button>
-          </div>
-        </div>
-
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm">
-          <h2 class="font-extrabold text-base mb-3">Historial de Cierres</h2>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="bg-[#f4f1ea] text-[#143827]">
-                <tr><th class="py-2 px-2">Cierre</th><th class="py-2 px-2">Usuario</th><th class="py-2 px-2">Esperado</th><th class="py-2 px-2">Contado</th><th class="py-2 px-2">Dif.</th><th class="py-2 px-2">Nota</th></tr>
-              </thead>
-              <tbody id="closures-tbody" class="divide-y divide-[#edf1ee]"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- CONFIGURACIÓN -->
-      <section id="tab-config" class="tab-panel hidden grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white rounded-2xl border border-[#dce3de] p-5 shadow-sm space-y-4">
-          <h2 class="font-extrabold text-base">Conexión Google Apps Script (Web App /exec)</h2>
-          <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">URL /exec</label><input id="cfg-exec-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2.5 text-sm" /></div>
-          <div class="flex flex-wrap gap-2">
-            <button id="btn-save-config" type="button" class="px-4 py-2.5 rounded-xl bg-[#143827] text-[#f4f1ea] font-bold text-sm">Guardar URL</button>
-            <button id="btn-test-pull" type="button" class="px-4 py-2.5 rounded-xl bg-[#1f5139] text-[#f4f1ea] font-bold text-sm">Probar y Descargar Catálogo</button>
-          </div>
-          <div class="border-t border-[#edf1ee] pt-4 space-y-2">
-            <h3 class="font-bold text-sm">Impresora Térmica</h3>
-            <select id="cfg-ticket-width" class="rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm bg-white"><option value="80mm">Rollo 80mm (Estándar)</option><option value="58mm">Rollo 58mm (Compacto)</option></select>
-          </div>
-        </div>
-        <div class="bg-white rounded-2xl border border-[#dce3de] p-5 shadow-sm space-y-4">
-          <h2 class="font-extrabold text-base">Respaldo Local y Datos de Prueba</h2>
-          <div class="flex flex-wrap gap-2">
-            <button id="btn-seed-demo" type="button" class="px-4 py-2.5 rounded-xl bg-amber-400 text-[#0f1f17] font-bold text-sm">Cargar Datos de Ejemplo (Bora)</button>
-            <button id="btn-export-json" type="button" class="px-4 py-2.5 rounded-xl border border-[#cbd5cf] font-bold text-sm">Exportar JSON</button>
-            <label class="px-4 py-2.5 rounded-xl border border-[#cbd5cf] font-bold text-sm cursor-pointer">Importar JSON <input id="input-import-json" type="file" accept=".json" class="hidden" /></label>
-            <button id="btn-export-products-csv" type="button" class="px-4 py-2.5 rounded-xl border border-[#cbd5cf] font-bold text-sm">CSV Productos</button>
-          </div>
-          <div id="sync-log" class="bg-[#0b1d14] text-emerald-300 font-mono text-xs rounded-xl p-3 h-40 overflow-y-auto">[Listo] Base local IndexedDB inicializada.</div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <!-- MODAL PESAJE (LB) -->
-  <div id="weight-modal" class="hidden fixed inset-0 z-[9999] bg-[#0f1f17]/75 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xs w-full shadow-2xl overflow-hidden border border-[#dce3de]">
-      <div class="px-4 py-3 text-[#f4f1ea] flex items-center justify-between" style="background:linear-gradient(90deg,#143827,#1f5139);">
-        <h3 class="font-extrabold text-sm">Peso en Libras (LB)</h3>
-        <button id="btn-close-weight" type="button" class="w-7 h-7 rounded-full bg-[#f4f1ea]/15 hover:bg-[#f4f1ea]/25 font-bold text-xs">✕</button>
       </div>
-      <div class="p-4 space-y-3">
-        <div class="flex items-center gap-3">
-          <img id="weight-prod-img" src="" alt="" class="w-14 h-14 rounded-xl object-contain border border-[#edf1ee] bg-white shrink-0" />
-          <div class="min-w-0">
-            <div id="weight-prod-name" class="text-sm font-bold text-[#0f1f17] truncate"></div>
-            <div id="weight-prod-price" class="text-xs font-extrabold text-[#143827]"></div>
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-[#5a6b62] mb-1">Cantidad (lb)</label>
-          <input id="weight-input" type="number" min="0.01" step="0.01" placeholder="0.45"
-            class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-base font-bold text-[#0f1f17] focus:outline-none focus:ring-2 focus:ring-[#1f5139]" />
-        </div>
-        <button id="btn-apply-weight" type="button" class="w-full py-2.5 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-extrabold text-sm">Aplicar</button>
-      </div>
-    </div>
-  </div>
+    </section>
 
-  <!-- MODAL DETALLE DE INVENTARIO -->
-  <div id="adjustment-detail-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden border border-[#dce3de] max-h-[88vh] flex flex-col">
-      <div class="px-5 py-4 text-[#f4f1ea] flex items-center justify-between" style="background:linear-gradient(90deg,#143827,#1f5139);">
-        <div>
-          <h3 id="aj-detail-title" class="font-extrabold text-base leading-tight">DETALLE DE INVENTARIO</h3>
-          <p id="aj-detail-subtitle" class="text-[11px] text-emerald-100">—</p>
-        </div>
-        <button id="btn-close-aj-detail" type="button" class="w-8 h-8 rounded-full bg-[#f4f1ea]/15 hover:bg-[#f4f1ea]/25 font-bold">✕</button>
+    <!-- VISTA: VENTAS -->
+    <section id="view-ventas" class="card">
+      <div class="subtabs" id="ventasSubtabs">
+        <button class="subtab active" data-tab="ventas">Ventas</button>
+        <button class="subtab" data-tab="resumen">Resumen (Diario / Semanal / Mensual)</button>
+        <button class="subtab" data-tab="productos">Ventas por producto</button>
+        <button class="subtab" data-tab="credito">Reporte de ventas a crédito</button>
       </div>
 
-      <div id="inv-print-area" class="p-4 overflow-y-auto flex-1 space-y-3 bg-white">
-        <div class="hidden print:block border-b border-[#cbd5cf] pb-2">
-          <div id="aj-print-title" class="font-extrabold text-base text-[#143827]">INVENTARIO</div>
-          <div id="aj-print-meta" class="text-xs text-[#5a6b62]"></div>
+      <!-- SUBTAB: VENTAS -->
+      <div id="tab-ventas">
+        <div class="kpis">
+          <div class="kpi"><div class="lbl">Total</div><div class="val" id="kpiTotal">RD$0.00</div><div class="sub" id="kpiCount">0 ventas</div></div>
+          <div class="kpi"><div class="lbl">Pagado</div><div class="val" id="kpiPagado">RD$0.00</div><div class="sub">Cobrado</div></div>
+          <div class="kpi"><div class="lbl">Balance</div><div class="val" id="kpiBalance">RD$0.00</div><div class="sub">Ventas a crédito</div></div>
+          <div class="kpi">
+            <div class="lbl">Pagado vs Balance</div>
+            <div class="val" id="kpiPct">0%</div>
+            <div class="bar-track"><div class="bar-fill" id="kpiBar" style="width:0%"></div></div>
+          </div>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-[#f4f1ea] text-[#143827] border-b border-[#dce3de]">
+        <div class="filters">
+          <div>
+            <label>Cliente</label>
+            <input type="text" id="fCliente" placeholder="Buscar cliente..." />
+          </div>
+          <div>
+            <label>Estado del pago</label>
+            <div class="seg" id="fEstadoSeg">
+              <button type="button" class="active" data-val="TODAS">Todas</button>
+              <button type="button" data-val="ADEUDADO">Adeudado</button>
+              <button type="button" data-val="PAGADO">Pagado</button>
+            </div>
+          </div>
+          <div>
+            <label>Fecha</label>
+            <select id="fFecha">
+              <option value="TODO">Todas las fechas</option>
+              <option value="HOY">Hoy</option>
+              <option value="AYER">Ayer</option>
+              <option value="7D">Últimos 7 días</option>
+              <option value="30D">Últimos 30 días</option>
+              <option value="MES">Este mes</option>
+              <option value="MES_PASADO">Mes pasado</option>
+              <option value="RANGO">Escoger rango</option>
+            </select>
+          </div>
+          <div>
+            <label>Método de pago</label>
+            <select id="fMetodo">
+              <option value="TODOS">Todos</option>
+              <option value="Efectivo">Efectivo</option>
+              <option value="Transferencia">Transferencia</option>
+              <option value="Bonos">Bonos</option>
+              <option value="Crédito">Crédito</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="rangoFechas" class="filters hidden">
+          <div><label>Desde</label><input type="date" id="fDesde" /></div>
+          <div><label>Hasta</label><input type="date" id="fHasta" /></div>
+        </div>
+
+        <div class="actions-row">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button class="btn btn-primary" id="btnGenerarReporte">Generar reporte</button>
+            <button class="btn btn-warn hidden" id="btnPagoMultipleVentas">Pagar múltiples</button>
+            <div class="dropdown">
+              <button class="btn" id="btnPrintMenu" title="Exportar / Imprimir">🖨️ Exportar</button>
+              <div class="dropdown-menu" id="printMenu">
+                <button data-exp="copy">Copiar</button>
+                <button data-exp="excel">Excel (CSV)</button>
+                <button data-exp="pdf">PDF</button>
+                <button data-exp="print">Imprimir</button>
+              </div>
+            </div>
+          </div>
+          <div style="min-width:260px; flex:1; max-width:380px;">
+            <input type="text" id="globalSearch" placeholder="Buscar cliente, producto, estado o monto..." />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="ventasTable">
+            <thead>
               <tr>
-                <th class="py-2 px-2">Producto</th>
-                <th class="py-2 px-2">Código</th>
-                <th class="py-2 px-2 text-center">Ant.</th>
-                <th class="py-2 px-2 text-center">Nuevo</th>
-                <th class="py-2 px-2 text-center">Dif.</th>
-                <th class="py-2 px-2">Motivo</th>
+                <th><input type="checkbox" id="chkAllVentas" /></th>
+                <th>#</th><th>Fecha</th><th>Vendedor</th><th>Cliente</th><th>Productos</th>
+                <th>Total</th><th>Pagado</th><th>Balance</th><th>Impuestos</th>
+                <th>Estado del pago</th><th>Acciones</th>
               </tr>
             </thead>
-            <tbody id="aj-detail-tbody" class="divide-y divide-[#edf1ee]"></tbody>
+            <tbody id="ventasBody"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="6">Totales</td>
+                <td id="ftTotal">RD$0.00</td>
+                <td id="ftPagado">RD$0.00</td>
+                <td id="ftBalance">RD$0.00</td>
+                <td id="ftTax">RD$0.00</td>
+                <td colspan="2"></td>
+              </tr>
+            </tfoot>
           </table>
         </div>
-
-        <div id="aj-print-summary" class="hidden print:flex items-center justify-between border-t border-[#143827] pt-2 text-xs font-bold text-[#0f1f17]"></div>
       </div>
 
-      <div class="px-5 py-3 border-t border-[#edf1ee] bg-[#f9faf9] flex flex-wrap items-center justify-between gap-3">
-        <div id="aj-detail-footer-meta" class="text-[11px] text-[#5a6b62] leading-snug"></div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="btn-print-aj-detail" type="button" class="px-4 py-2 rounded-xl border border-[#143827] bg-[#f4f1ea] hover:bg-[#e7e2d6] text-[#143827] font-bold text-xs">Imprimir</button>
-          <button id="btn-done-aj-detail" type="button" class="px-4 py-2 rounded-xl bg-[#143827] text-[#f4f1ea] font-bold text-xs">Cerrar</button>
+      <!-- SUBTAB: RESUMEN -->
+      <div id="tab-resumen" class="hidden">
+        <div class="actions-row">
+          <h3 style="margin:0;">Resumen por periodo y rotación</h3>
+          <button class="btn" id="btnMasDetalle">Más detalle</button>
+        </div>
+        <div class="charts-grid" id="chartsGrid"></div>
+      </div>
+
+      <!-- SUBTAB: PRODUCTOS -->
+      <div id="tab-productos" class="hidden">
+        <div class="filters">
+          <div style="grid-column: span 2;">
+            <label>Buscar producto específico</label>
+            <input type="text" id="prodSearch" placeholder="Nombre o código..." />
+          </div>
+          <div style="display:flex; gap:8px; align-items:end;">
+            <button class="btn btn-primary" id="btnProdBuscar">Buscar</button>
+            <button class="btn" id="btnProdLimpiar">Limpiar</button>
+          </div>
+        </div>
+        <div id="prodInsight" class="kpi hidden" style="margin-bottom:12px;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Código</th><th>Producto</th><th>Unidades</th><th>Ingresos</th><th>Rendimiento</th><th>Sugerencia</th></tr>
+            </thead>
+            <tbody id="prodBody"></tbody>
+          </table>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- SUB-VENTANA EXPORTAR INVENTARIO (PDF / EXCEL) -->
-  <div id="export-aj-modal" class="hidden fixed inset-0 z-[60] bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-xs w-full shadow-2xl overflow-hidden border border-[#dce3de]">
-      <div class="px-5 py-3.5 text-[#f4f1ea] flex items-center justify-between" style="background:linear-gradient(90deg,#143827,#1f5139);">
-        <h3 class="font-extrabold text-sm">EXPORTAR INVENTARIO</h3>
-        <button id="btn-close-export-aj" type="button" class="w-7 h-7 rounded-full bg-[#f4f1ea]/15 hover:bg-[#f4f1ea]/25 font-bold text-xs">✕</button>
-      </div>
-      <div class="p-5 space-y-2.5">
-        <button id="btn-export-aj-pdf" type="button" class="w-full py-3 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-extrabold text-sm shadow">📄 PDF (Imprimir)</button>
-        <button id="btn-export-aj-excel" type="button" class="w-full py-3 rounded-xl border border-[#143827] bg-[#f4f1ea] hover:bg-[#e7e2d6] text-[#143827] font-extrabold text-sm">📊 Excel (CSV)</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL EDITAR DESCUENTO DE LA VENTA -->
-  <div id="discount-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden border border-[#dce3de]">
-      <div class="px-5 py-4 text-[#f4f1ea] flex items-center justify-between" style="background:linear-gradient(90deg,#143827,#1f5139);">
-        <div class="flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-xl bg-[#f4f1ea]/15 text-[#f4f1ea] flex items-center justify-center font-extrabold text-sm">%</span>
-          <h3 class="font-extrabold text-base leading-tight">EDITAR DESCUENTO<br/>DE LA VENTA</h3>
+      <!-- SUBTAB: CREDITO -->
+      <div id="tab-credito" class="hidden">
+        <div class="filters">
+          <div style="grid-column: span 2;">
+            <label>Buscar cliente con crédito</label>
+            <input type="text" id="credSearch" placeholder="Nombre del cliente..." />
+          </div>
+          <div style="display:flex; gap:8px; align-items:end;">
+            <button class="btn btn-primary" id="btnCredBuscar">Buscar</button>
+            <button class="btn" id="btnCredLimpiar">Limpiar</button>
+            <button class="btn btn-warn hidden" id="btnPagoMultipleCredito">Pagar múltiples facturas (0)</button>
+          </div>
         </div>
-        <button id="btn-close-discount" type="button" class="w-8 h-8 rounded-full bg-[#f4f1ea]/15 hover:bg-[#f4f1ea]/25 font-bold">✕</button>
-      </div>
-
-      <div class="p-5 space-y-4">
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="btn-disc-pct" type="button" class="py-2.5 rounded-xl border-2 border-[#143827] bg-[#f4f1ea] text-[#143827] font-bold text-sm">% Porcentaje</button>
-          <button id="btn-disc-fix" type="button" class="py-2.5 rounded-xl border border-[#cbd5cf] bg-white text-[#0f1f17] font-bold text-sm">$ Fijo</button>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th><input type="checkbox" id="chkAllCred" /></th>
+                <th>#</th><th>Fecha</th><th>Vendedor</th><th>Cliente</th><th>Productos</th>
+                <th>Total</th><th>Pagado</th><th>Balance</th><th>Impuestos</th>
+                <th>Estado del pago</th><th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="credBody"></tbody>
+          </table>
         </div>
+      </div>
+    </section>
 
+    <!-- VISTA: HISTORIAL -->
+    <section id="view-historial" class="card hidden">
+      <h2 style="margin-top:0;">Historial de abonos registrados</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID Pago</th><th>Factura</th><th>Fecha</th><th>Cliente</th><th>Monto</th><th>Método</th><th>Referencia</th></tr></thead>
+          <tbody id="historialBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VISTA: CONFIGURACIÓN -->
+    <section id="view-config" class="card hidden">
+      <h2 style="margin-top:0;">Configuración de Bora</h2>
+      <div class="filters">
+        <div style="grid-column: span 2;">
+          <label>URL de Google Apps Script (/exec)</label>
+          <input type="url" id="cfgExecUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
         <div>
-          <label id="discount-input-label" class="block text-xs font-extrabold text-[#5a6b62] uppercase mb-1.5">DESCUENTO DE LA FACTURA (%)</label>
-          <input id="discount-modal-input" type="number" min="0" step="0.01" placeholder="0"
-            class="w-full rounded-xl border border-[#cbd5cf] px-3.5 py-2.5 text-base font-bold text-[#0f1f17] focus:outline-none focus:ring-2 focus:ring-[#1f5139]" />
-        </div>
-
-        <div class="flex justify-end">
-          <button id="btn-apply-discount" type="button" class="px-5 py-2.5 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-extrabold text-sm shadow">✓ Actualizar</button>
+          <label>Vendedor por defecto</label>
+          <input type="text" id="cfgVendedor" value="bora caja" />
         </div>
       </div>
+      <div class="actions-row">
+        <button class="btn btn-primary" id="btnSaveCfg">Guardar y sincronizar</button>
+        <button class="btn" id="btnSeedDemo">Cargar datos de prueba locales</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-hd">
+        <h3 id="modalTitle" style="margin:0;">Detalle</h3>
+        <button class="btn" id="modalClose">✕</button>
+      </div>
+      <div class="modal-bd" id="modalBody"></div>
     </div>
   </div>
 
-  <!-- MODAL COBRO DE ENVÍO -->
-  <div id="shipping-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden border border-[#dce3de]">
-      <div class="px-5 py-4 text-[#f4f1ea] flex items-center justify-between" style="background:linear-gradient(90deg,#143827,#1f5139);">
-        <h3 class="font-extrabold text-base leading-tight">COBRO DE ENVÍO</h3>
-        <button id="btn-close-shipping" type="button" class="w-8 h-8 rounded-full bg-[#f4f1ea]/15 hover:bg-[#f4f1ea]/25 font-bold">✕</button>
-      </div>
-      <div class="p-5 space-y-4">
-        <div>
-          <label class="block text-xs font-extrabold text-[#5a6b62] uppercase mb-1.5">MONTO DE ENVÍO (RD$)</label>
-          <input id="shipping-modal-input" type="number" min="0" step="0.01" placeholder="0.00"
-            class="w-full rounded-xl border border-[#cbd5cf] px-3.5 py-2.5 text-base font-bold text-[#0f1f17] focus:outline-none focus:ring-2 focus:ring-[#1f5139]" />
-        </div>
-        <div class="flex justify-end">
-          <button id="btn-apply-shipping" type="button" class="px-5 py-2.5 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-extrabold text-sm shadow">✓ Actualizar</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL VENTAS GUARDADAS -->
-  <div id="held-sales-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3 max-h-[85vh] flex flex-col">
-      <div class="flex items-center justify-between border-b border-[#edf1ee] pb-2">
-        <h3 class="font-extrabold text-base text-[#143827]">Ventas Guardadas</h3>
-        <button id="btn-close-held" type="button" class="text-[#5a6b62] hover:text-[#0f1f17] font-bold">✕</button>
-      </div>
-      <div id="held-sales-list" class="space-y-2 overflow-y-auto flex-1"></div>
-    </div>
-  </div>
-
-  <!-- MODAL FLOTANTE DE COBRO -->
-  <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-[#edf1ee] pb-2.5">
-        <div>
-          <h3 class="font-extrabold text-lg text-[#143827]">Cobrar Venta</h3>
-          <p id="checkout-client-label" class="text-xs text-[#5a6b62]">Consumidor Final / Contado</p>
-        </div>
-        <button id="btn-close-checkout" type="button" class="text-[#5a6b62] hover:text-[#0f1f17] font-bold">✕</button>
-      </div>
-
-      <div class="bg-[#143827] text-[#f4f1ea] rounded-2xl p-4 flex items-center justify-between">
-        <div>
-          <span class="text-xs font-bold uppercase text-emerald-200 block">Total a cobrar</span>
-          <span id="checkout-items-label" class="text-[11px] text-emerald-100">Total de artículos: 0</span>
-        </div>
-        <span id="checkout-total-label" class="text-2xl font-extrabold text-emerald-300">RD$ 0.00</span>
-      </div>
-
-      <div class="space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold text-[#143827] uppercase">Métodos de Pago</span>
-          <button id="btn-add-payment" type="button" class="text-xs font-bold text-[#143827] hover:underline">+ Agregar pago</button>
-        </div>
-        <div id="payments-list" class="space-y-2 max-h-48 overflow-y-auto"></div>
-      </div>
-
-      <div>
-        <label class="block text-xs font-semibold text-[#5a6b62] mb-1">Nota del ticket (opcional)</label>
-        <input id="cart-notes" type="text" placeholder="Nota opcional del ticket..." class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-xs" />
-      </div>
-
-      <div class="bg-[#f4f1ea] rounded-2xl p-3 flex items-center justify-between text-sm">
-        <span class="text-[#5a6b62] font-semibold">Pagado: <strong id="paid-total" class="text-[#0f1f17]">RD$ 0.00</strong></span>
-        <span id="change-or-due" class="font-extrabold text-[#143827]">Cambio: RD$ 0.00</span>
-      </div>
-
-      <button id="btn-confirm-checkout" type="button" class="w-full py-3 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-extrabold text-sm shadow-md">Confirmar y Generar Ticket</button>
-    </div>
-  </div>
-
-  <!-- MODAL ABRIR CAJA -->
-  <div id="open-shift-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="font-extrabold text-base text-[#143827]">Abrir Caja</h3>
-        <button id="btn-cancel-open-shift" type="button" class="text-[#5a6b62] hover:text-[#0f1f17] font-bold">✕</button>
-      </div>
-      <p class="text-xs text-[#5a6b62]">Indica con cuánto efectivo inicia la caja para habilitar el POS.</p>
-      <div>
-        <label class="block text-xs font-semibold text-[#5a6b62] mb-1">Efectivo inicial (RD$)</label>
-        <input id="shift-initial-cash" type="number" min="0" step="10" value="1000" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-base font-bold" />
-      </div>
-      <button id="btn-confirm-open-shift" type="button" class="w-full py-2.5 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-bold text-sm">Abrir Caja y Entrar al POS</button>
-    </div>
-  </div>
-
-  <!-- MODAL CERRAR CAJA -->
-  <div id="close-shift-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
-      <div class="px-5 py-4 text-[#f4f1ea] flex items-center justify-between" style="background:linear-gradient(90deg,#143827,#1f5139);">
-        <div>
-          <h3 class="font-extrabold text-lg leading-tight">CERRAR CAJA</h3>
-          <p id="close-range-label" class="text-[11px] text-emerald-100">Turno activo</p>
-        </div>
-        <button id="btn-x-close-shift" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold">✕</button>
-      </div>
-
-      <div id="close-print-area" class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
-        <div class="grid grid-cols-3 gap-2">
-          <div class="border border-[#dce3de] rounded-2xl p-3">
-            <span class="text-[10px] font-bold text-[#5a6b62] uppercase block">Ventas totales</span>
-            <strong id="m-ventas-totales" class="text-base sm:text-lg text-[#0f1f17]">RD$ 0.00</strong>
-          </div>
-          <div class="border border-[#dce3de] rounded-2xl p-3">
-            <span class="text-[10px] font-bold text-[#5a6b62] uppercase block">Pagos totales</span>
-            <strong id="m-pagos-totales" class="text-base sm:text-lg text-[#0f1f17]">RD$ 0.00</strong>
-          </div>
-          <div class="border border-[#dce3de] rounded-2xl p-3">
-            <span class="text-[10px] font-bold text-[#5a6b62] uppercase block">Efectivo esperado</span>
-            <strong id="m-efectivo-esperado" class="text-base sm:text-lg text-[#143827]">RD$ 0.00</strong>
-          </div>
-        </div>
-
-        <div class="border border-[#dce3de] rounded-2xl p-4 space-y-2">
-          <div class="flex items-center gap-2 font-extrabold text-[#0f1f17]">
-            <span class="w-6 h-6 rounded-lg bg-[#143827] text-[#f4f1ea] text-xs flex items-center justify-center">1</span>
-            <span>RESUMEN DE VENTAS</span>
-          </div>
-          <div class="flex justify-between py-1 border-b border-[#edf1ee]"><span>Ventas al contado</span><strong id="m-ventas-contado">RD$ 0.00</strong></div>
-          <div class="flex justify-between py-1 border-b border-[#edf1ee]"><span>Ventas a crédito</span><strong id="m-ventas-credito">RD$ 0.00</strong></div>
-          <div class="flex justify-between pt-1 font-extrabold"><span>Ventas totales</span><span id="m-ventas-total-2">RD$ 0.00</span></div>
-        </div>
-
-        <div class="border border-[#dce3de] rounded-2xl p-4 space-y-2">
-          <div class="flex items-center gap-2 font-extrabold text-[#0f1f17]">
-            <span class="w-6 h-6 rounded-lg bg-[#143827] text-[#f4f1ea] text-xs flex items-center justify-center">2</span>
-            <span>PAGOS RECIBIDOS</span>
-          </div>
-          <div class="flex justify-between py-1 border-b border-[#edf1ee]"><span>Pago en efectivo</span><strong id="m-pago-efectivo">RD$ 0.00</strong></div>
-          <div class="flex justify-between py-1 border-b border-[#edf1ee]"><span>Pago con transferencias</span><strong id="m-pago-transfer">RD$ 0.00</strong></div>
-          <div class="flex justify-between py-1 border-b border-[#edf1ee]"><span>Bonos</span><strong id="m-pago-bonos">RD$ 0.00</strong></div>
-          <div class="flex justify-between pt-1"><span>Otros</span><strong id="m-pago-otros">RD$ 0.00</strong></div>
-        </div>
-
-        <div class="border border-[#dce3de] rounded-2xl p-4 space-y-2">
-          <div class="flex items-center gap-2 font-extrabold text-[#0f1f17]">
-            <span class="w-6 h-6 rounded-lg bg-[#143827] text-[#f4f1ea] text-xs flex items-center justify-center">3</span>
-            <span>CONCILIACIÓN DE EFECTIVO</span>
-          </div>
-          <div class="flex justify-between py-1 border-b border-[#edf1ee]"><span class="text-[#143827]">+ Efectivo inicial en caja</span><strong id="m-conc-inicial">RD$ 0.00</strong></div>
-          <div class="flex justify-between py-1 border-b border-[#edf1ee]"><span class="text-[#143827]">+ Pagos efectivo</span><strong id="m-conc-efectivo">RD$ 0.00</strong></div>
-          <div class="flex justify-between py-1 border-b border-[#edf1ee]"><span class="text-[#6d283a]">- Total gastos</span><strong id="m-conc-gastos">RD$ 0.00</strong></div>
-          <div class="flex justify-between pt-1.5 font-extrabold bg-[#f4f1ea] px-3 py-2 rounded-xl"><span>= Efectivo esperado en caja</span><span id="m-conc-esperado">RD$ 0.00</strong></div>
-        </div>
-
-        <div class="border border-[#dce3de] rounded-2xl p-4 space-y-3">
-          <div class="flex items-center gap-2 font-extrabold text-[#0f1f17]">
-            <span class="w-6 h-6 rounded-lg bg-[#143827] text-[#f4f1ea] text-xs flex items-center justify-center">4</span>
-            <span>CONFIRMAR CIERRE</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-[#5a6b62] mb-1">Total efectivo contado (RD$)</label>
-              <input id="close-counted" type="number" min="0" step="0.01" placeholder="0.00" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-base font-bold" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-[#5a6b62] mb-1">Diferencia</label>
-              <div id="close-diff" class="w-full rounded-xl bg-[#f4f1ea] border border-[#dce3de] px-3 py-2 text-base font-extrabold text-[#143827]">RD$ 0.00</div>
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-[#5a6b62] mb-1">Nota (opcional para diferencias)</label>
-            <textarea id="close-notes" rows="2" placeholder="Anota cualquier sobrante, faltante o detalle..." class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm"></textarea>
-          </div>
-        </div>
-      </div>
-
-      <div class="px-5 py-3.5 border-t border-[#edf1ee] bg-[#f9faf9] flex flex-wrap items-center justify-end gap-2">
-        <button id="btn-cancel-close-shift" type="button" class="px-4 py-2 rounded-xl border border-[#cbd5cf] bg-white font-bold text-xs">Cancelar</button>
-        <button id="btn-print-close-shift" type="button" class="px-4 py-2 rounded-xl border border-[#cbd5cf] bg-white font-bold text-xs">Imprimir</button>
-        <button id="btn-close-shift" type="button" class="px-5 py-2 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-extrabold text-xs sm:text-sm">Cerrar Caja</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL VENTA RÁPIDA -->
-  <div id="vr-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="font-extrabold text-base text-[#143827]">Venta Rápida</h3>
-        <button id="vr-cancel" type="button" class="text-[#5a6b62] hover:text-[#0f1f17] font-bold">✕</button>
-      </div>
-      <div class="space-y-2.5">
-        <div>
-          <label class="block text-xs font-semibold text-[#5a6b62] mb-1">Nombre</label>
-          <input id="vr-nombre" type="text" placeholder="Ej. Hielo / Funda / Servicio" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm font-medium" />
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-xs font-semibold text-[#5a6b62] mb-1">Precio (RD$) *</label>
-            <input id="vr-precio" type="number" min="0.01" step="0.01" placeholder="150" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm font-bold" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-[#5a6b62] mb-1">Costo (RD$)</label>
-            <input id="vr-costo" type="number" min="0" step="0.01" placeholder="0" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm font-semibold" />
-          </div>
-        </div>
-      </div>
-      <button id="vr-confirm" type="button" class="w-full py-2.5 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-bold text-sm">Agregar al Ticket</button>
-    </div>
-  </div>
-
-  <!-- MODAL ABONO -->
-  <div id="abono-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3">
-      <div class="flex items-center justify-between"><h3 class="font-extrabold text-base">Registrar Abono a Crédito</h3><button id="btn-close-abono" type="button" class="text-[#5a6b62] font-bold">✕</button></div>
-      <p id="abono-client-info" class="text-xs text-[#5a6b62] bg-[#f4f1ea] p-2.5 rounded-xl"></p>
-      <input id="abono-client-id" type="hidden" />
-      <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Monto a abonar (RD$)</label><input id="abono-monto" type="number" min="1" step="0.01" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-base font-bold" /></div>
-      <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Método de pago</label><select id="abono-metodo" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm bg-white"><option value="EFECTIVO">EFECTIVO</option><option value="TRANSFERENCIA">TRANSFERENCIA</option><option value="BONO">BONO</option><option value="OTRO">OTRO</option></select></div>
-      <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Referencia / Nota</label><input id="abono-ref" type="text" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm" /></div>
-      <button id="btn-confirm-abono" type="button" class="w-full py-2.5 rounded-xl bg-[#143827] text-[#f4f1ea] font-bold text-sm">Confirmar Abono</button>
-    </div>
-  </div>
-
-  <!-- MODAL TICKET -->
-  <div id="ticket-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between"><h3 id="ticket-modal-title" class="font-extrabold text-base text-[#143827]">Vista Previa de Ticket</h3><button id="btn-close-ticket" type="button" class="text-[#5a6b62] font-bold">✕</button></div>
-      <div id="print-area" class="ticket-preview p-4 rounded-xl leading-relaxed mx-auto"></div>
-      <div class="flex gap-2">
-        <button id="btn-print-ticket" type="button" class="flex-1 py-2.5 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-bold text-sm">Imprimir (window.print)</button>
-        <button id="btn-done-ticket" type="button" class="px-4 py-2.5 rounded-xl border border-[#cbd5cf] font-bold text-sm">Cerrar</button>
-      </div>
-    </div>
-  </div>
+  <div class="toast" id="toast"></div>
 
   <script>
-    const DB_NAME = 'POS_BORA_DB';
-    const DB_VERSION = 1;
-    const PAYMENT_METHODS = ['EFECTIVO', 'TRANSFERENCIA', 'BONO', 'CREDITO', 'OTRO'];
-    const SESSION_KEY = 'BORA_SESSION_USER';
-    const TAB_KEY = 'BORA_ACTIVE_TAB';
-    const DRAFT_KEY = 'BORA_POS_DRAFT_V1';
+    const STORAGE_KEY = 'bora_pos_state_v1';
+    const RD = n => 'RD$' + Number(n || 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-    const DEFAULT_USERS = [
-      { id_usuario: 'USR-1', nombre: 'justen', rol: 'ADMIN', pin: '4495', activo: 'SI' },
-      { id_usuario: 'USR-2', nombre: 'Caja 1', rol: 'CAJERO', pin: '1234', activo: 'SI' }
-    ];
-    const DEMO_PRODUCTS = [
-      { codigo_barras: '7460001001', nombre: 'Arroz Selecto 5 lb', marca: 'Bora', categoria: 'Granos', unidad: 'UN', url_foto: '', costo: 185, precio: 235, stock: 42, disponibilidad: 'SI', itbis: 'NO', activo: 'SI', actualizado_en: new Date().toISOString() },
-      { codigo_barras: '7460001002', nombre: 'Aceite Vegetal 32 oz', marca: 'Crisol', categoria: 'Aceites', unidad: 'UN', url_foto: '', costo: 140, precio: 185, stock: 28, disponibilidad: 'SI', itbis: 'SI', activo: 'SI', actualizado_en: new Date().toISOString() },
-      { codigo_barras: '7460001003', nombre: 'Salami Super Especial', marca: 'Bora', categoria: 'Embutidos', unidad: 'LB', url_foto: '', costo: 110, precio: 165, stock: 25, disponibilidad: 'SI', itbis: 'NO', activo: 'SI', actualizado_en: new Date().toISOString() }
-    ];
-    const DEMO_CLIENTS = [
-      { id_cliente: 'CLI-1', nombre: 'Juan Rosario', telefono: '809-555-0110', limite_credito: 3000, saldo_pendiente: 850, ultimo_abono: 500, fecha_ultimo_abono: '2026-12-20', metodo_ultimo_abono: 'EFECTIVO', notas: 'Cliente fijo' }
+    const demoVentas = [
+      {
+        id_venta: '3796', fecha: '2026-12-31 18:32:20', vendedor: 'bora caja', cliente: 'Bora',
+        total: 2744.20, pagado: 2744.20, balance: 0, impuestos: 0, estado_pago: 'PAGADO',
+        metodo_pago: 'Efectivo', referencia: '', nota: '',
+        items: [{ codigo: '2050000935985', producto: 'Salami artesanal grande bravo', precio_unitario: 686.05, cantidad: 4, descuento: 0, subtotal: 2744.20 }],
+        pagos: [{ id_pago: 'P1', fecha: '2026-12-31 18:32:20', cliente: 'Bora', monto: 2744.20, metodo_pago: 'Efectivo', referencia: '', nota: '' }]
+      },
+      {
+        id_venta: '3795', fecha: '2026-12-31 15:50:55', vendedor: 'bora caja', cliente: 'Josias Josias',
+        total: 330, pagado: 0, balance: 330, impuestos: 0, estado_pago: 'ADEUDADO',
+        metodo_pago: 'Crédito', referencia: '', nota: '',
+        items: [{ codigo: '2100002978456', producto: 'Pañales XL bravo', precio_unitario: 330, cantidad: 1, descuento: 0, subtotal: 330 }],
+        pagos: []
+      },
+      {
+        id_venta: '3794', fecha: '2026-12-30 18:47:36', vendedor: 'bora caja', cliente: 'Raul Cruz Javier',
+        total: 52.50, pagado: 0, balance: 52.50, impuestos: 0, estado_pago: 'ADEUDADO',
+        metodo_pago: 'Crédito', referencia: '', nota: '',
+        items: [{ codigo: '1001', producto: 'Huevos blancos 1ud', precio_unitario: 7.50, cantidad: 7, descuento: 0, subtotal: 52.50 }],
+        pagos: []
+      }
     ];
 
-    let db = null, scanZoomTimer = null, pendingTabAfterOpenShift = null, activeAdjustmentBatchId = null, pendingWeightProduct = null;
+    const demoProductos = [
+      { codigo_barras: '2050000935985', nombre: 'Salami artesanal grande bravo', precio: 686.05, url_foto: '' },
+      { codigo_barras: '2100002978456', nombre: 'Pañales XL bravo', precio: 330, url_foto: '' },
+      { codigo_barras: '1001', nombre: 'Huevos blancos 1ud', precio: 7.50, url_foto: '' },
+      { codigo_barras: '1002', nombre: 'Cafe molido 28gr lider', precio: 35, url_foto: '' }
+    ];
+
     let state = {
-      user: null,
-      execUrl: localStorage.getItem('BORA_EXEC_URL') || '',
-      ticketWidth: localStorage.getItem('BORA_TICKET_WIDTH') || '80mm',
-      products: [], clients: [], users: [...DEFAULT_USERS],
-      queue: { ventas: [], compras: [], ajustes_inventario: [], abonos_credito: [], cierres_caja: [], productos: [], clientes: [] },
-      heldSales: JSON.parse(localStorage.getItem('BORA_HELD_SALES') || '[]'),
-      adjustmentDraft: [],
-      adjustmentBatches: [],
-      cart: [], payments: [{ metodo: 'EFECTIVO', monto: 0, referencia: '' }],
-      discountType: 'pct',
-      discountValue: 0,
-      shippingValue: 0,
-      selectedCategory: 'TODAS', shift: JSON.parse(localStorage.getItem('BORA_SHIFT') || 'null'), lastTicket: null
+      execUrl: '',
+      vendedor: 'bora caja',
+      productos: demoProductos,
+      clientes: [{ nombre: 'Cliente de paso' }, { nombre: 'Raul Cruz Javier' }, { nombre: 'Josias Josias' }, { nombre: 'Bora' }],
+      ventas: demoVentas,
+      cart: [],
+      selectedVentas: new Set(),
+      selectedCred: new Set(),
+      estadoFilter: 'TODAS',
+      prodQuery: '',
+      credQuery: ''
     };
 
-    const fmtRD = (n) => 'RD$ ' + Number(n || 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const uid = (p) => `${p}-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
-    const nowISO = () => new Date().toISOString();
-    const safeStock = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
-    const placeholderImg = (t) => `https://placehold.co/240x180/f4f1ea/143827?text=${encodeURIComponent((t || 'BORA').slice(0, 14))}`;
-
-    function normalizeUnit(u) {
-      const s = String(u || 'UN').trim().toUpperCase();
-      return (s === 'LB' || s === 'LBS' || s === 'LIBRA' || s === 'LIBRAS') ? 'LB' : 'UN';
-    }
-
-    function savePosDraft() {
+    function loadStorage() {
       try {
-        localStorage.setItem(DRAFT_KEY, JSON.stringify({
-          cart: state.cart,
-          clientId: document.getElementById('cart-client')?.value || '',
-          clientText: document.getElementById('client-search-input')?.value || '',
-          discountType: state.discountType,
-          discountValue: state.discountValue,
-          shippingValue: state.shippingValue,
-          notes: document.getElementById('cart-notes')?.value || '',
-          adjustmentDraft: state.adjustmentDraft,
-          ajReason: document.getElementById('aj-reason')?.value || 'CONTEO'
-        }));
-      } catch (_) {}
-    }
-
-    function restorePosDraft() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
-        if (!raw) return;
-        if (Array.isArray(raw.cart)) state.cart = raw.cart;
-        if (raw.discountType) state.discountType = raw.discountType;
-        if (raw.discountValue !== undefined) state.discountValue = Number(raw.discountValue || 0);
-        if (raw.shippingValue !== undefined) state.shippingValue = Number(raw.shippingValue || 0);
-        if (Array.isArray(raw.adjustmentDraft)) state.adjustmentDraft = raw.adjustmentDraft;
-        if (document.getElementById('cart-client')) document.getElementById('cart-client').value = raw.clientId || '';
-        if (document.getElementById('client-search-input')) document.getElementById('client-search-input').value = raw.clientText || '';
-        if (document.getElementById('cart-notes')) document.getElementById('cart-notes').value = raw.notes || '';
-        if (document.getElementById('aj-reason') && raw.ajReason) document.getElementById('aj-reason').value = raw.ajReason;
-      } catch (_) {}
-    }
-
-    function toast(msg, type = 'info') {
-      const colors = { info: 'bg-[#143827] text-[#f4f1ea]', success: 'bg-emerald-700 text-white', warn: 'bg-amber-400 text-[#0f1f17]', error: 'bg-[#6d283a] text-white' };
-      const el = document.createElement('div');
-      el.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold`;
-      el.textContent = msg;
-      document.getElementById('toast-container').appendChild(el);
-      setTimeout(() => el.remove(), 3400);
-    }
-
-    function logSync(msg) {
-      const box = document.getElementById('sync-log');
-      if (!box) return;
-      const line = document.createElement('div');
-      line.textContent = `[${new Date().toLocaleTimeString('es-DO')}] ${msg}`;
-      box.appendChild(line);
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function mostrarZoomEscaneo(prod, durationMs = 1600) {
-      const overlay = document.getElementById('scanZoomOverlay');
-      const img = document.getElementById('scanZoomImg');
-      img.src = prod.url_foto || placeholderImg(prod.nombre);
-      img.style.display = 'block';
-      document.getElementById('scanZoomNombre').textContent = prod.nombre || '';
-      document.getElementById('scanZoomPrecio').textContent = fmtRD(prod.precio);
-      overlay.style.display = 'flex';
-      clearTimeout(scanZoomTimer);
-      scanZoomTimer = setTimeout(() => { overlay.style.display = 'none'; }, durationMs);
-    }
-
-    function openWeightModal(prod) {
-      clearTimeout(scanZoomTimer);
-      document.getElementById('scanZoomOverlay').style.display = 'none';
-      pendingWeightProduct = prod;
-      document.getElementById('weight-prod-img').src = prod.url_foto || placeholderImg(prod.nombre);
-      document.getElementById('weight-prod-name').textContent = prod.nombre || '';
-      document.getElementById('weight-prod-price').textContent = `${fmtRD(prod.precio)} / lb`;
-      const inp = document.getElementById('weight-input');
-      inp.value = '';
-      document.getElementById('weight-modal').classList.remove('hidden');
-      setTimeout(() => inp.focus(), 50);
-    }
-
-    function applyWeightModal() {
-      if (!pendingWeightProduct) return;
-      const lbs = Number(document.getElementById('weight-input').value || 0);
-      if (!Number.isFinite(lbs) || lbs <= 0) return toast('Ingresa un peso mayor a 0 lb.', 'warn');
-      const prod = pendingWeightProduct;
-      pendingWeightProduct = null;
-      document.getElementById('weight-modal').classList.add('hidden');
-      commitCartItem(prod, lbs, 'LB');
-    }
-
-    function commitCartItem(prod, qty, unit) {
-      const ex = state.cart.find(i => i.codigo_barras === prod.codigo_barras && normalizeUnit(i.unidad) === unit);
-      if (ex) {
-        ex.cantidad = Number((Number(ex.cantidad || 0) + Number(qty)).toFixed(3));
-        ex.seq = Date.now() + Math.random();
-      } else {
-        state.cart.push({
-          codigo_barras: prod.codigo_barras,
-          nombre: prod.nombre,
-          unidad: unit,
-          precio_unitario: Number(prod.precio || 0),
-          costo_unitario: Number(prod.costo || 0),
-          cantidad: Number(qty),
-          descuento_linea: 0,
-          seq: Date.now() + Math.random()
-        });
-      }
-      renderCart();
-      savePosDraft();
-    }
-
-    function openDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onupgradeneeded = (e) => { if (!e.target.result.objectStoreNames.contains('kv')) e.target.result.createObjectStore('kv', { keyPath: 'key' }); };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-    function idbSet(k, v) { return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put({ key: k, value: v }); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
-    function idbGet(k) { return new Promise((res, rej) => { const tx = db.transaction('kv', 'readonly'); const r = tx.objectStore('kv').get(k); r.onsuccess = () => res(r.result ? r.result.value : null); r.onerror = () => rej(r.error); }); }
-    async function persistAll() {
-      await idbSet('products', state.products);
-      await idbSet('clients', state.clients);
-      await idbSet('users', state.users);
-      await idbSet('queue', state.queue);
-      await idbSet('adjustmentBatches', state.adjustmentBatches);
-      localStorage.setItem('BORA_HELD_SALES', JSON.stringify(state.heldSales));
-      savePosDraft();
-      updateQueueBadge();
-      updateHeldBadge();
-    }
-    function updateQueueBadge() { const b = document.getElementById('queue-count'); if (b) b.textContent = Object.values(state.queue).reduce((a, x) => a + (Array.isArray(x) ? x.length : 0), 0); }
-    function updateHeldBadge() { const b = document.getElementById('held-count'); if (b) b.textContent = state.heldSales.length; }
-
-    function updateNetworkUI() {
-      const online = navigator.onLine, badge = document.getElementById('net-status');
-      if (badge) { badge.className = online ? 'inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-full bg-emerald-100 text-emerald-800' : 'inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-full bg-amber-100 text-amber-800'; badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${online ? 'bg-emerald-600' : 'bg-amber-500'}"></span> ${online ? 'Online' : 'Offline'}`; }
-    }
-
-    async function pullFromSheet() {
-      const url = (document.getElementById('cfg-exec-url')?.value || state.execUrl || '').trim();
-      if (!url) return toast('Configura primero la URL /exec en Configuración.', 'warn');
-      state.execUrl = url; localStorage.setItem('BORA_EXEC_URL', url);
-      try {
-        const data = await (await fetch(`${url}?accion=catalogo`)).json();
-        if (!data.ok) throw new Error(data.error || 'Respuesta inválida');
-        if (Array.isArray(data.productos)) state.products = data.productos.map(p => ({ ...p, codigo_barras: String(p.codigo_barras || '').trim(), unidad: normalizeUnit(p.unidad), costo: Number(p.costo || 0), precio: Number(p.precio || 0), stock: safeStock(p.stock), itbis: String(p.itbis || 'NO').toUpperCase(), activo: String(p.activo || 'SI').toUpperCase() }));
-        if (Array.isArray(data.clientes)) state.clients = data.clientes.map(c => ({ ...c, limite_credito: Number(c.limite_credito || 0), saldo_pendiente: Number(c.saldo_pendiente || 0), ultimo_abono: Number(c.ultimo_abono || 0) }));
-        if (Array.isArray(data.usuarios) && data.usuarios.length) state.users = data.usuarios.filter(u => String(u.activo || 'SI').toUpperCase() === 'SI');
-        await persistAll(); renderAll();
-        toast('Catálogo sincronizado desde Google Sheets.', 'success');
-        logSync(`GET ok: ${state.products.length} productos, ${state.clients.length} clientes.`);
-      } catch (e) { toast('No se pudo descargar desde Sheet.', 'warn'); logSync(`Error GET: ${e.message}`); }
-    }
-
-    async function syncQueueNow() {
-      const url = (state.execUrl || '').trim();
-      if (!url) return toast('Configura la URL /exec en Configuración.', 'warn');
-      if (!navigator.onLine) return toast('Sin internet. Movimientos seguros en cola.', 'warn');
-      const hasItems = Object.values(state.queue).some(a => a.length > 0);
-      if (!hasItems) return pullFromSheet();
-      try {
-        const data = await (await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(state.queue) })).json();
-        if (!data.ok) throw new Error(data.error || 'Error');
-        const r = data.resultados || {};
-        if (Array.isArray(r.ventas_procesadas)) state.queue.ventas = state.queue.ventas.filter(v => !r.ventas_procesadas.includes(v.id_sync));
-        if (Array.isArray(r.compras_procesadas)) state.queue.compras = state.queue.compras.filter(c => !r.compras_procesadas.includes(c.id_sync));
-        if (Array.isArray(r.ajustes_procesados)) state.queue.ajustes_inventario = state.queue.ajustes_inventario.filter(a => !r.ajustes_procesados.includes(a.id_sync));
-        if (Array.isArray(r.abonos_procesados)) state.queue.abonos_credito = [];
-        if (Array.isArray(r.cierres_procesados)) state.queue.cierres_caja = [];
-        state.queue.productos = []; state.queue.clientes = [];
-        await persistAll(); renderAll(); toast('Sincronización completada.', 'success');
-      } catch (e) { toast('Error al sincronizar.', 'error'); logSync(`Error POST: ${e.message}`); }
-    }
-
-    function activateSession(user, targetTab = 'inicio', silent = false) {
-      state.user = user;
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ id_usuario: user.id_usuario, nombre: user.nombre, rol: user.rol }));
-      document.getElementById('login-error').textContent = '';
-      document.getElementById('login-screen').classList.add('hidden');
-      document.getElementById('app-shell').classList.remove('hidden');
-      const isAdmin = String(user.rol).toUpperCase() === 'ADMIN';
-      document.getElementById('role-badge').textContent = user.rol;
-      document.querySelectorAll('[data-admin-only="true"]').forEach(el => el.classList.toggle('hidden', !isAdmin));
-      updateShiftUI();
-      renderAll();
-      switchTab(targetTab);
-      if (!silent) toast(`Bienvenido, ${user.nombre}`, 'success');
-    }
-
-    function attemptLogin() {
-      const typedUser = (document.getElementById('login-user').value || '').trim().toLowerCase();
-      const pin = document.getElementById('login-pin').value.trim();
-      const user = state.users.find(u =>
-        String(u.nombre || '').trim().toLowerCase() === typedUser ||
-        String(u.id_usuario || '').trim().toLowerCase() === typedUser
-      );
-      if (!user || String(user.pin) !== pin) {
-        document.getElementById('login-error').textContent = 'Usuario o PIN incorrecto.';
-        return;
-      }
-      activateSession(user, 'inicio', false);
-    }
-
-    function openShiftModal(afterTab = null) {
-      pendingTabAfterOpenShift = afterTab;
-      document.getElementById('shift-initial-cash').value = '1000';
-      document.getElementById('open-shift-modal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('shift-initial-cash').focus(), 50);
-    }
-
-    function openCloseShiftModal() {
-      if (!state.shift?.abierto) return toast('No hay una caja abierta.', 'warn');
-      const s = state.shift;
-      const contadoVentas = Number(s.ventas_efectivo || 0) + Number(s.ventas_transferencia || 0) + Number(s.ventas_bonos || 0) + Number(s.ventas_otros || 0);
-      const ventasTotales = contadoVentas + Number(s.ventas_credito || 0);
-      const gastos = Number(s.gastos || 0);
-      const esperado = Number(s.efectivo_inicial || 0) + Number(s.ventas_efectivo || 0) - gastos;
-
-      document.getElementById('close-range-label').textContent = `Apertura: ${new Date(s.fecha_apertura).toLocaleString('es-DO')} • Usuario: ${state.user?.nombre || ''}`;
-      document.getElementById('m-ventas-totales').textContent = fmtRD(ventasTotales);
-      document.getElementById('m-pagos-totales').textContent = fmtRD(contadoVentas);
-      document.getElementById('m-efectivo-esperado').textContent = fmtRD(esperado);
-      document.getElementById('m-ventas-contado').textContent = fmtRD(contadoVentas);
-      document.getElementById('m-ventas-credito').textContent = fmtRD(s.ventas_credito || 0);
-      document.getElementById('m-ventas-total-2').textContent = fmtRD(ventasTotales);
-      document.getElementById('m-pago-efectivo').textContent = fmtRD(s.ventas_efectivo || 0);
-      document.getElementById('m-pago-transfer').textContent = fmtRD(s.ventas_transferencia || 0);
-      document.getElementById('m-pago-bonos').textContent = fmtRD(s.ventas_bonos || 0);
-      document.getElementById('m-pago-otros').textContent = fmtRD(s.ventas_otros || 0);
-      document.getElementById('m-conc-inicial').textContent = fmtRD(s.efectivo_inicial || 0);
-      document.getElementById('m-conc-efectivo').textContent = fmtRD(s.ventas_efectivo || 0);
-      document.getElementById('m-conc-gastos').textContent = fmtRD(gastos);
-      document.getElementById('m-conc-esperado').textContent = fmtRD(esperado);
-      document.getElementById('close-counted').value = '';
-      document.getElementById('close-notes').value = '';
-      updateCloseDiff();
-      document.getElementById('close-shift-modal').classList.remove('hidden');
-    }
-
-    function updateCloseDiff() {
-      if (!state.shift?.abierto) return;
-      const s = state.shift;
-      const esperado = Number(s.efectivo_inicial || 0) + Number(s.ventas_efectivo || 0) - Number(s.gastos || 0);
-      const raw = document.getElementById('close-counted').value;
-      const counted = raw === '' ? esperado : Number(raw || 0);
-      const diff = counted - esperado;
-      const el = document.getElementById('close-diff');
-      el.textContent = (diff > 0 ? '+' : '') + fmtRD(diff);
-      el.className = `w-full rounded-xl border px-3 py-2 text-base font-extrabold ${Math.abs(diff) < 0.01 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-300 text-[#6d283a]'}`;
-    }
-
-    function switchTab(tab) {
-      if ((tab === 'compras' || tab === 'ajustes') && state.user?.rol !== 'ADMIN') return toast('Solo ADMIN.', 'warn');
-      if (tab === 'caja' && !(state.shift && state.shift.abierto)) {
-        openShiftModal('caja');
-        return;
-      }
-      sessionStorage.setItem(TAB_KEY, tab);
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(`tab-${tab}`)?.classList.remove('hidden');
-      const btnInicio = document.getElementById('btn-nav-inicio');
-      if (btnInicio) btnInicio.classList.toggle('hidden', tab === 'inicio');
-    }
-
-    function renderCategories() {
-      const cats = ['TODAS', ...new Set(state.products.map(p => p.categoria).filter(Boolean))];
-      const wrap = document.getElementById('category-pills'); wrap.innerHTML = '';
-      cats.forEach(cat => {
-        const b = document.createElement('button'); b.type = 'button'; b.textContent = cat;
-        b.className = state.selectedCategory === cat ? 'px-3 py-1 rounded-full text-xs font-bold bg-[#143827] text-[#f4f1ea] whitespace-nowrap' : 'px-3 py-1 rounded-full text-xs font-semibold bg-[#f4f1ea] text-[#143827] whitespace-nowrap';
-        b.onclick = () => { state.selectedCategory = cat; renderProducts(); renderCategories(); };
-        wrap.appendChild(b);
-      });
-    }
-
-    function renderProducts() {
-      const q = (document.getElementById('barcode-input').value || '').trim().toLowerCase();
-      const grid = document.getElementById('products-grid');
-      const filtered = state.products
-        .filter(p => String(p.activo || 'SI').toUpperCase() === 'SI' && (state.selectedCategory === 'TODAS' || p.categoria === state.selectedCategory) && (!q || String(p.codigo_barras).toLowerCase().includes(q) || String(p.nombre).toLowerCase().includes(q) || String(p.marca || '').toLowerCase().includes(q)))
-        .sort((a, b) => String(a.codigo_barras || '').localeCompare(String(b.codigo_barras || ''), undefined, { numeric: true }));
-      if (!filtered.length) { grid.innerHTML = '<div class="col-span-full text-center py-10 text-xs text-[#5a6b62]">No hay productos que coincidan.</div>'; return; }
-      grid.innerHTML = filtered.map(p => {
-        const stock = safeStock(p.stock);
-        const unit = normalizeUnit(p.unidad);
-        return `<button type="button" onclick="addToCart('${p.codigo_barras}', false)" class="group text-left bg-white border border-[#dce3de] hover:border-[#143827] rounded-2xl p-2.5 transition flex flex-col justify-between"><div class="aspect-[4/3] w-full rounded-xl bg-white border border-[#edf1ee] overflow-hidden mb-2 flex items-center justify-center"><img src="${p.url_foto || placeholderImg(p.nombre)}" alt="${p.nombre}" loading="lazy" decoding="async" onerror="if(!this.dataset.retry){this.dataset.retry='1';const s=this.src;setTimeout(()=>{this.src=s;},800);}else{this.onerror=null;this.src='${placeholderImg(p.nombre)}';}" class="w-full h-full object-contain group-hover:scale-105 transition" /></div><p class="text-[10px] font-mono text-[#5a6b62]">${p.codigo_barras} • ${unit}</p><h3 class="text-xs font-bold text-[#0f1f17] line-clamp-2">${p.nombre}</h3><div class="mt-2 flex items-center justify-between"><span class="text-sm font-extrabold text-[#143827]">${fmtRD(p.precio)}</span><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${stock <= 0 ? 'bg-[#6d283a]/15 text-[#6d283a]' : 'bg-[#f4f1ea] text-[#143827]'}">Stock: ${stock}</span></div></button>`;
-      }).join('');
-    }
-
-    function addToCart(code, fromScan = false) {
-      const prod = state.products.find(p => String(p.codigo_barras) === String(code));
-      if (!prod) return toast(`Código ${code} no encontrado.`, 'warn');
-      const unit = normalizeUnit(prod.unidad);
-      mostrarZoomEscaneo(prod, 1600);
-      if (unit === 'LB') {
-        setTimeout(() => openWeightModal(prod), 250);
-        return;
-      }
-      commitCartItem(prod, 1, 'UN');
-    }
-
-    function abrirVentaRapida() {
-      document.getElementById('vr-nombre').value = '';
-      document.getElementById('vr-precio').value = '';
-      document.getElementById('vr-costo').value = '';
-      document.getElementById('vr-modal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('vr-nombre').focus(), 50);
-    }
-
-    function confirmarVentaRapida() {
-      const nombre = (document.getElementById('vr-nombre').value || '').trim() || 'Venta rápida';
-      const precio = Number(document.getElementById('vr-precio').value || 0);
-      const costo = Math.max(0, Number(document.getElementById('vr-costo').value || 0));
-      if (!Number.isFinite(precio) || precio <= 0) return toast('Ingresa un precio mayor a 0.', 'warn');
-      state.cart.push({
-        codigo_barras: 'VR-' + Date.now().toString().slice(-5),
-        nombre,
-        unidad: 'UN',
-        precio_unitario: precio,
-        costo_unitario: costo,
-        cantidad: 1,
-        descuento_linea: 0,
-        es_rapida: true,
-        seq: Date.now() + Math.random()
-      });
-      document.getElementById('vr-modal').classList.add('hidden');
-      renderCart();
-      savePosDraft();
-      toast(`${nombre} (${fmtRD(precio)}) agregada.`, 'success');
-    }
-
-    function resetTicketState() {
-      state.cart = [];
-      state.discountType = 'pct';
-      state.discountValue = 0;
-      state.shippingValue = 0;
-      document.getElementById('cart-discount').value = '0';
-      document.getElementById('cart-shipping').value = '0';
-      document.getElementById('cart-notes').value = '';
-      clearSelectedClient();
-      savePosDraft();
-    }
-
-    function holdCurrentSale() {
-      if (!state.cart.length) return toast('No hay artículos en el ticket para guardar.', 'warn');
-      const { total, discount, shipping } = calcCartTotals();
-      const clientId = document.getElementById('cart-client').value;
-      const clientName = document.getElementById('client-search-input').value.trim() || 'Consumidor Final';
-      state.heldSales.push({
-        id: uid('ESP'),
-        hora: nowISO(),
-        cliente_id: clientId,
-        cliente_nombre: clientName,
-        discountType: state.discountType,
-        discountValue: state.discountValue,
-        descuento: discount,
-        envio: shipping,
-        notas: document.getElementById('cart-notes').value.trim(),
-        total,
-        cart: JSON.parse(JSON.stringify(state.cart))
-      });
-      resetTicketState();
-      persistAll();
-      renderCart();
-      toast('Venta guardada en espera.', 'success');
-    }
-
-    function openHeldSalesModal() {
-      const list = document.getElementById('held-sales-list');
-      if (!state.heldSales.length) {
-        list.innerHTML = '<p class="text-xs text-[#5a6b62] text-center py-6">No hay ventas guardadas.</p>';
-      } else {
-        list.innerHTML = state.heldSales.slice().reverse().map((h) => {
-          const idx = state.heldSales.findIndex(x => x.id === h.id);
-          return `<div class="border border-[#dce3de] rounded-xl p-3 flex items-center justify-between gap-2 bg-[#f9faf9]">
-            <div class="text-xs">
-              <div class="font-extrabold text-[#0f1f17]">${h.cliente_nombre} • ${fmtRD(h.total)}</div>
-              <div class="text-[#5a6b62]">${h.cart.length} art. • ${new Date(h.hora).toLocaleTimeString('es-DO')}</div>
-            </div>
-            <div class="flex gap-1.5">
-              <button type="button" onclick="restoreHeldSale(${idx})" class="px-3 py-1.5 rounded-lg bg-[#143827] text-[#f4f1ea] text-xs font-bold">Recuperar</button>
-              <button type="button" onclick="deleteHeldSale(${idx})" class="px-2.5 py-1.5 rounded-lg border border-[#cbd5cf] text-[#6d283a] text-xs font-bold">✕</button>
-            </div>
-          </div>`;
-        }).join('');
-      }
-      document.getElementById('held-sales-modal').classList.remove('hidden');
-    }
-
-    function restoreHeldSale(idx) {
-      const h = state.heldSales[idx];
-      if (!h) return;
-      state.cart = h.cart || [];
-      document.getElementById('cart-client').value = h.cliente_id || '';
-      document.getElementById('client-search-input').value = h.cliente_id ? h.cliente_nombre : '';
-      state.discountType = h.discountType || 'fix';
-      state.discountValue = Number(h.discountValue ?? h.descuento ?? 0);
-      state.shippingValue = Number(h.envio || 0);
-      document.getElementById('cart-notes').value = h.notas || '';
-      state.heldSales.splice(idx, 1);
-      persistAll();
-      document.getElementById('held-sales-modal').classList.add('hidden');
-      renderCart();
-      toast('Venta recuperada.', 'success');
-    }
-
-    function deleteHeldSale(idx) {
-      state.heldSales.splice(idx, 1);
-      persistAll();
-      openHeldSalesModal();
-    }
-
-    function openDiscountModal() {
-      setDiscountTypeUI(state.discountType);
-      document.getElementById('discount-modal-input').value = state.discountValue > 0 ? String(state.discountValue) : '';
-      document.getElementById('discount-modal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('discount-modal-input').focus(), 50);
-    }
-
-    function setDiscountTypeUI(type) {
-      state.discountType = type === 'fix' ? 'fix' : 'pct';
-      const btnPct = document.getElementById('btn-disc-pct');
-      const btnFix = document.getElementById('btn-disc-fix');
-      const lbl = document.getElementById('discount-input-label');
-      if (state.discountType === 'pct') {
-        btnPct.className = 'py-2.5 rounded-xl border-2 border-[#143827] bg-[#f4f1ea] text-[#143827] font-bold text-sm';
-        btnFix.className = 'py-2.5 rounded-xl border border-[#cbd5cf] bg-white text-[#0f1f17] font-bold text-sm';
-        lbl.textContent = 'DESCUENTO DE LA FACTURA (%)';
-      } else {
-        btnFix.className = 'py-2.5 rounded-xl border-2 border-[#143827] bg-[#f4f1ea] text-[#143827] font-bold text-sm';
-        btnPct.className = 'py-2.5 rounded-xl border border-[#cbd5cf] bg-white text-[#0f1f17] font-bold text-sm';
-        lbl.textContent = 'DESCUENTO DE LA FACTURA (RD$)';
-      }
-    }
-
-    function applyDiscountFromModal() {
-      const val = Math.max(0, Number(document.getElementById('discount-modal-input').value || 0));
-      state.discountValue = state.discountType === 'pct' ? Math.min(100, val) : val;
-      document.getElementById('discount-modal').classList.add('hidden');
-      renderCart();
-      savePosDraft();
-      toast(state.discountValue > 0 ? 'Descuento aplicado al ticket.' : 'Descuento removido.', 'success');
-    }
-
-    function openShippingModal() {
-      document.getElementById('shipping-modal-input').value = state.shippingValue > 0 ? String(state.shippingValue) : '';
-      document.getElementById('shipping-modal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('shipping-modal-input').focus(), 50);
-    }
-
-    function applyShippingFromModal() {
-      const val = Math.max(0, Number(document.getElementById('shipping-modal-input').value || 0));
-      state.shippingValue = val;
-      document.getElementById('shipping-modal').classList.add('hidden');
-      renderCart();
-      savePosDraft();
-      toast(val > 0 ? 'Envío aplicado al ticket.' : 'Envío removido.', 'success');
-    }
-
-    function calcCartTotals() {
-      let subtotal = 0, itemsCount = 0;
-      state.cart.forEach(i => {
-        const qty = Math.max(0, Number(i.cantidad || 0));
-        itemsCount += qty;
-        subtotal += Math.max(0, qty * Number(i.precio_unitario || 0) - Number(i.descuento_linea || 0));
-      });
-      const val = Math.max(0, Number(state.discountValue || 0));
-      const discount = state.discountType === 'pct'
-        ? Math.min(subtotal, subtotal * (Math.min(100, val) / 100))
-        : Math.min(subtotal, val);
-      const shipping = subtotal > 0 ? Math.max(0, Number(state.shippingValue || 0)) : 0;
-      document.getElementById('cart-discount').value = String(discount.toFixed(2));
-      document.getElementById('cart-shipping').value = String(shipping.toFixed(2));
-      return { subtotal, discount, shipping, total: Math.max(0, subtotal - discount + shipping), itemsCount };
-    }
-
-    function renderCart() {
-      const ordered = state.cart.map((item, idx) => ({ item, idx })).sort((a, b) => (b.item.seq || b.idx) - (a.item.seq || a.idx));
-      const box = document.getElementById('cart-items');
-      box.innerHTML = ordered.length ? ordered.map(({ item: i, idx }) => {
-        const unit = normalizeUnit(i.unidad);
-        return `<div class="py-2 flex items-center justify-between gap-2 text-xs"><div class="min-w-0 flex-1"><p class="font-bold truncate">${i.nombre}</p><p class="text-[11px] text-[#5a6b62]">${fmtRD(i.precio_unitario)} / ${unit}</p></div><div class="flex items-center gap-1"><button type="button" onclick="changeQty(${idx},-1)" class="w-6 h-6 rounded-lg bg-[#e3eae5] font-bold">-</button><span class="w-12 text-center font-bold">${i.cantidad} ${unit}</span><button type="button" onclick="changeQty(${idx},1)" class="w-6 h-6 rounded-lg bg-[#e3eae5] font-bold">+</button></div><div class="text-right font-bold w-20">${fmtRD(i.cantidad * i.precio_unitario)}</div></div>`;
-      }).join('') : '<p class="text-xs text-[#5a6b62] text-center py-8">Escanea o selecciona un producto para iniciar.</p>';
-      const { discount, shipping, total, itemsCount } = calcCartTotals();
-
-      const discRow = document.getElementById('discount-summary-row');
-      discRow.classList.toggle('hidden', discount <= 0);
-      document.getElementById('discount-summary-label').textContent = state.discountType === 'pct' ? `Descuento (${state.discountValue}%)` : 'Descuento fijo';
-      document.getElementById('sum-discount').textContent = '-' + fmtRD(discount);
-
-      const shipRow = document.getElementById('shipping-summary-row');
-      shipRow.classList.toggle('hidden', shipping <= 0);
-      document.getElementById('sum-shipping').textContent = '+' + fmtRD(shipping);
-
-      document.getElementById('items-count-label').textContent = `Total de artículos: ${itemsCount}`;
-      document.getElementById('sum-total').textContent = fmtRD(total);
-
-      const btnDisc = document.getElementById('btn-open-discount');
-      btnDisc.textContent = discount > 0 ? (state.discountType === 'pct' ? `Desc. ${state.discountValue}%` : `Desc. ${fmtRD(discount)}`) : 'Descuento';
-
-      const btnShip = document.getElementById('btn-open-shipping');
-      btnShip.textContent = shipping > 0 ? `Envío ${fmtRD(shipping)}` : 'Envío';
-
-      savePosDraft();
-      updateHeldBadge();
-    }
-
-    function changeQty(idx, d) {
-      const i = state.cart[idx];
-      if (!i) return;
-      i.cantidad = Number((Number(i.cantidad || 0) + d).toFixed(3));
-      if (i.cantidad <= 0) state.cart.splice(idx, 1);
-      else i.seq = Date.now() + Math.random();
-      renderCart();
-      savePosDraft();
-    }
-
-    function openCheckoutModal() {
-      if (!state.cart.length) return toast('El carrito está vacío.', 'warn');
-      const { total, itemsCount } = calcCartTotals();
-      const clientName = document.getElementById('client-search-input').value.trim() || 'Consumidor Final / Contado';
-      document.getElementById('checkout-client-label').textContent = clientName;
-      document.getElementById('checkout-items-label').textContent = `Total de artículos: ${itemsCount}`;
-      document.getElementById('checkout-total-label').textContent = fmtRD(total);
-      state.payments = [{ metodo: 'EFECTIVO', monto: Number(total.toFixed(2)), referencia: '' }];
-      renderPayments(total);
-      document.getElementById('checkout-modal').classList.remove('hidden');
-    }
-
-    function renderPayments(totalDue) {
-      document.getElementById('payments-list').innerHTML = state.payments.map((p, idx) => `<div class="grid grid-cols-12 gap-1.5 items-center"><select onchange="state.payments[${idx}].metodo=this.value" class="col-span-5 rounded-lg border border-[#cbd5cf] px-2 py-1.5 text-xs bg-white font-semibold">${PAYMENT_METHODS.map(m => `<option value="${m}" ${p.metodo === m ? 'selected' : ''}>${m}</option>`).join('')}</select><input type="number" min="0" step="0.01" value="${p.monto}" oninput="state.payments[${idx}].monto=Number(this.value||0);updatePaymentSummary(${totalDue})" class="col-span-4 rounded-lg border border-[#cbd5cf] px-2 py-1.5 text-xs font-bold" /><input type="text" value="${p.referencia || ''}" placeholder="Ref." oninput="state.payments[${idx}].referencia=this.value" class="col-span-2 rounded-lg border border-[#cbd5cf] px-1.5 py-1.5 text-xs" /><button type="button" onclick="removePayment(${idx})" class="col-span-1 text-[#6d283a] font-bold text-xs">✕</button></div>`).join('');
-      updatePaymentSummary(totalDue);
-    }
-    function removePayment(idx) { if (state.payments.length <= 1) return; state.payments.splice(idx, 1); renderPayments(calcCartTotals().total); }
-    function updatePaymentSummary(totalDue) {
-      const paid = state.payments.reduce((a, p) => a + Number(p.monto || 0), 0);
-      document.getElementById('paid-total').textContent = fmtRD(paid);
-      const el = document.getElementById('change-or-due');
-      el.className = paid >= totalDue ? 'font-extrabold text-emerald-700' : 'font-extrabold text-[#6d283a]';
-      el.textContent = paid >= totalDue ? `Cambio: ${fmtRD(paid - totalDue)}` : `Falta: ${fmtRD(totalDue - paid)}`;
-    }
-
-    function checkoutSale() {
-      if (!state.cart.length) return toast('El carrito está vacío.', 'warn');
-      const { subtotal, discount, shipping, total, itemsCount } = calcCartTotals();
-      const paid = state.payments.reduce((a, p) => a + Number(p.monto || 0), 0);
-      const creditAmount = state.payments.filter(p => p.metodo === 'CREDITO').reduce((a, p) => a + Number(p.monto || 0), 0);
-      const clientId = document.getElementById('cart-client').value;
-      const clientName = document.getElementById('client-search-input').value.trim() || 'Cliente de paso';
-      if (creditAmount > 0 && !clientId) return toast('Selecciona un cliente para CRÉDITO.', 'warn');
-      if (paid + 0.01 < total) return toast('Monto pagado insuficiente.', 'warn');
-      const saleId = uid('VTA'), fecha = nowISO();
-      const detalles = state.cart.map((d, i) => ({ id_detalle: `${saleId}-D${i + 1}`, codigo_barras: d.codigo_barras, nombre: d.nombre, unidad: normalizeUnit(d.unidad), cantidad: d.cantidad, precio_unitario: d.precio_unitario, costo_unitario: Number(d.costo_unitario || 0), descuento_linea: d.descuento_linea || 0, subtotal_linea: d.cantidad * d.precio_unitario - (d.descuento_linea || 0), es_rapida: Boolean(d.es_rapida) }));
-      const pagos = state.payments.filter(p => Number(p.monto || 0) > 0).map((p, i) => ({ id_pago: `${saleId}-P${i + 1}`, metodo: p.metodo, monto: Number(p.monto), referencia: p.referencia || '' }));
-      const venta = { id_venta: saleId, fecha_hora: fecha, rol_usuario: state.user.rol, id_cliente: clientId, cliente_nombre: clientName, subtotal, descuento: discount, envio: shipping, total, estado: creditAmount > 0 ? 'CREDITO' : 'PAGADA', id_sync: uid('SYNC-V'), notas: document.getElementById('cart-notes').value.trim(), detalles, pagos };
-      detalles.forEach(d => { if (d.es_rapida) return; const prod = state.products.find(p => String(p.codigo_barras) === String(d.codigo_barras)); if (prod) { prod.stock = Math.max(0, safeStock(prod.stock) - d.cantidad); prod.actualizado_en = fecha; } });
-      if (clientId && creditAmount > 0) { const cli = state.clients.find(c => String(c.id_cliente) === String(clientId)); if (cli) cli.saldo_pendiente = Number(cli.saldo_pendiente || 0) + creditAmount; }
-      if (state.shift && state.shift.abierto) { pagos.forEach(p => { if (p.metodo === 'EFECTIVO') state.shift.ventas_efectivo += p.monto; else if (p.metodo === 'TRANSFERENCIA') state.shift.ventas_transferencia += p.monto; else if (p.metodo === 'BONO') state.shift.ventas_bonos += p.monto; else if (p.metodo === 'CREDITO') state.shift.ventas_credito += p.monto; else state.shift.ventas_otros += p.monto; }); localStorage.setItem('BORA_SHIFT', JSON.stringify(state.shift)); }
-      state.queue.ventas.push(venta);
-      state.lastTicket = { venta, itemsCount, paid, change: Math.max(0, paid - total) };
-      document.getElementById('checkout-modal').classList.add('hidden');
-      persistAll().then(() => {
-        state.payments = [{ metodo: 'EFECTIVO', monto: 0, referencia: '' }];
-        resetTicketState();
-        renderAll();
-        openTicketModal(state.lastTicket, 'Ticket de Venta');
-        toast(`Venta ${saleId} guardada.`, 'success');
-        if (navigator.onLine && state.execUrl) syncQueueNow();
-      });
-    }
-
-    function openCurrentTicketPreview() {
-      if (!state.cart.length) return toast('Agrega productos al ticket para previsualizar.', 'warn');
-      const { subtotal, discount, shipping, total, itemsCount } = calcCartTotals();
-      const clientName = document.getElementById('client-search-input').value.trim() || 'Cliente de paso';
-      const nota = document.getElementById('cart-notes').value.trim();
-      const detalles = state.cart.map(d => ({
-        cantidad: d.cantidad,
-        unidad: normalizeUnit(d.unidad),
-        nombre: d.nombre,
-        precio_unitario: Number(d.precio_unitario || 0),
-        subtotal_linea: d.cantidad * Number(d.precio_unitario || 0) - Number(d.descuento_linea || 0)
-      }));
-      openTicketModal({
-        venta: {
-          id_venta: 'BORRADOR',
-          fecha_hora: nowISO(),
-          cliente_nombre: clientName,
-          notas: nota,
-          detalles,
-          subtotal,
-          descuento: discount,
-          envio: shipping,
-          total
-        },
-        itemsCount,
-        paid: null,
-        change: null,
-        isPreview: true
-      }, 'Vista Previa del Ticket Actual');
-    }
-
-    function openTicketModal(data, title = 'Vista Previa de Ticket') {
-      if (!data) return;
-      const { venta, paid, change, isPreview } = data;
-      const itemsCount = data.itemsCount ?? venta.detalles.reduce((a, d) => a + Number(d.cantidad || 0), 0);
-      document.getElementById('ticket-modal-title').textContent = title;
-      const area = document.getElementById('print-area');
-      area.className = `ticket-preview p-4 rounded-xl leading-relaxed mx-auto ${state.ticketWidth === '58mm' ? 'max-w-[240px]' : 'max-w-[330px]'}`;
-
-      const waSvg = `<svg class="inline-block w-4 h-4 mr-1 -mt-0.5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.82 14.02c-.25.7-1.43 1.34-1.98 1.42-.51.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07s.77-2.18 1.04-2.48c.27-.3.6-.37.8-.37h.58c.19 0 .44-.07.68.52.25.6.85 2.08.92 2.23.08.15.13.32.03.52-.1.2-.15.32-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.48.13.66-.08.18-.2.76-.88.96-1.19.2-.3.4-.25.68-.15.28.1 1.77.83 2.07.98.3.15.5.23.58.35.08.13.08.75-.17 1.45z"/></svg>`;
-      const fechaFmt = new Date(venta.fecha_hora).toLocaleString('es-DO', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
-      const vendedor = state.user?.nombre || 'caja';
-      const cliente = venta.cliente_nombre || 'Cliente de paso';
-      const estadoPago = isPreview ? 'Borrador' : (venta.estado === 'CREDITO' ? 'Crédito' : 'Pagado');
-      const pagos = venta.pagos && venta.pagos.length
-        ? venta.pagos.map(p => `<div class="flex justify-between tk-muted"><span>${p.metodo}</span><span class="tk-bold">${fmtRD(p.monto)}</span></div>`).join('')
-        : `<div class="flex justify-between tk-muted"><span>${estadoPago}</span><span class="tk-bold">${fmtRD(venta.total)}</span></div>`;
-
-      area.innerHTML = `
-        <div class="text-center border-b border-dashed border-slate-500 pb-2 mb-2">
-          <div class="tk-total tracking-wide">BORA</div>
-          <div class="tk-muted">Buenos aires / Maimon</div>
-          <div class="tk-muted">8495898401</div>
-          <div class="tk-wa mt-1 flex items-center justify-center">${waSvg}<span>8293838286</span></div>
-        </div>
-        <div class="border-b border-dashed border-slate-500 pb-2 mb-2 space-y-0.5 tk-muted">
-          <div class="flex justify-between"><span class="tk-bold">Factura:</span><span>${isPreview ? 'BORRADOR' : venta.id_venta}</span></div>
-          <div class="flex justify-between"><span class="tk-bold">Fecha:</span><span>${fechaFmt}</span></div>
-          <div class="flex justify-between"><span class="tk-bold">Cliente:</span><span>${cliente}</span></div>
-          <div class="flex justify-between"><span class="tk-bold">Vendedor:</span><span>${vendedor}</span></div>
-          <div class="flex justify-between"><span class="tk-bold">Pago:</span><span>${estadoPago}</span></div>
-        </div>
-        <div class="text-center tk-bold border-b border-dashed border-slate-500 pb-1 mb-1">DETALLE DE PRODUCTOS</div>
-        <div class="grid grid-cols-12 gap-1 tk-bold border-b border-slate-400 pb-1 mb-1">
-          <div class="col-span-2">Cant</div>
-          <div class="col-span-5">Descripción</div>
-          <div class="col-span-2 text-right">P.Unit</div>
-          <div class="col-span-3 text-right">Valor</div>
-        </div>
-        <div class="space-y-1.5 border-b border-dashed border-slate-500 pb-2 mb-2">
-          ${venta.detalles.map(d => {
-            const u = normalizeUnit(d.unidad);
-            const pUnit = Number(d.precio_unitario ?? (d.subtotal_linea / Math.max(0.001, Number(d.cantidad || 1))));
-            return `
-              <div class="grid grid-cols-12 gap-1 items-start tk-muted">
-                <div class="col-span-2 leading-tight"><div>${d.cantidad}</div><div class="text-[11px] tk-bold">${u}</div></div>
-                <div class="col-span-5 leading-tight">${d.nombre}</div>
-                <div class="col-span-2 text-right">${Number(pUnit).toFixed(2)}</div>
-                <div class="col-span-3 text-right tk-bold">${Number(d.subtotal_linea).toFixed(2)}</div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-        <div class="space-y-0.5 border-b border-dashed border-slate-500 pb-2 mb-2">
-          <div class="flex justify-between tk-bold"><span>Artículos:</span><span>${itemsCount}</span></div>
-          <div class="flex justify-between tk-bold"><span>Subtotal:</span><span>${fmtRD(venta.subtotal ?? venta.total)}</span></div>
-          ${Number(venta.descuento || 0) > 0 ? `<div class="flex justify-between tk-bold"><span>Descuento:</span><span>-${fmtRD(venta.descuento)}</span></div>` : ''}
-          ${Number(venta.envio || 0) > 0 ? `<div class="flex justify-between tk-bold"><span>Envío:</span><span>+${fmtRD(venta.envio)}</span></div>` : ''}
-          <div class="flex justify-between tk-total border-t border-b border-slate-900 py-1 my-1"><span>TOTAL:</span><span>${fmtRD(venta.total)}</span></div>
-        </div>
-        <div class="text-center tk-bold mb-1">PAGOS</div>
-        <div class="border-b border-dashed border-slate-500 pb-2 mb-2">${pagos}</div>
-        ${!isPreview ? `<div class="flex justify-between tk-muted"><span>Pagado:</span><span>${fmtRD(paid)}</span></div><div class="flex justify-between tk-muted mb-2"><span>Cambio:</span><span>${fmtRD(change)}</span></div>` : ''}
-        ${venta.notas ? `<div class="tk-muted mb-2">Nota: ${venta.notas}</div>` : ''}
-        <div class="text-center tk-bold mt-2">!!Gracias por su compra!!</div>
-      `;
-      document.getElementById('ticket-modal').classList.remove('hidden');
-    }
-
-    function clearSelectedClient() {
-      document.getElementById('cart-client').value = '';
-      document.getElementById('client-search-input').value = '';
-    }
-
-    function syncClientSearchInput() {
-      const val = (document.getElementById('client-search-input').value || '').trim().toLowerCase();
-      if (!val) { document.getElementById('cart-client').value = ''; savePosDraft(); return; }
-      const match = state.clients.find(c =>
-        String(c.nombre || '').toLowerCase() === val ||
-        `${c.nombre} (${c.telefono || ''})`.toLowerCase() === val ||
-        String(c.nombre || '').toLowerCase().includes(val)
-      );
-      document.getElementById('cart-client').value = match ? match.id_cliente : '';
-      savePosDraft();
-    }
-
-    function renderClients() {
-      const sel = document.getElementById('cart-client'), cur = sel.value;
-      sel.innerHTML = '<option value="">Consumidor Final / Contado</option>' + state.clients.map(c => `<option value="${c.id_cliente}">${c.nombre} (Saldo: ${fmtRD(c.saldo_pendiente)})</option>`).join('');
-      sel.value = cur;
-      const dl = document.getElementById('clients-datalist');
-      if (dl) dl.innerHTML = state.clients.map(c => `<option value="${c.nombre}${c.telefono ? ` (${c.telefono})` : ''}"></option>`).join('');
-      const q = (document.getElementById('cli-search')?.value || '').trim().toLowerCase();
-      document.getElementById('clients-tbody').innerHTML = state.clients.filter(c => !q || String(c.nombre).toLowerCase().includes(q)).map(c => `<tr><td class="py-2 px-2.5"><div class="font-bold">${c.nombre}</div><div class="text-[11px] text-[#5a6b62]">${c.telefono || 'Sin tel.'}</div></td><td class="py-2 px-2.5">${fmtRD(c.limite_credito)}</td><td class="py-2 px-2.5 font-bold ${Number(c.saldo_pendiente) > 0 ? 'text-[#6d283a]' : 'text-emerald-700'}">${fmtRD(c.saldo_pendiente)}</td><td class="py-2 px-2.5 text-xs">${c.ultimo_abono ? `${fmtRD(c.ultimo_abono)} (${c.metodo_ultimo_abono || ''})` : '—'}</td><td class="py-2 px-2.5 text-right space-x-1"><button type="button" onclick="openAbonoModal('${c.id_cliente}')" class="px-2.5 py-1 rounded-lg bg-[#143827] text-[#f4f1ea] text-xs font-bold">Abonar</button><button type="button" onclick="editClient('${c.id_cliente}')" class="px-2.5 py-1 rounded-lg border border-[#cbd5cf] text-xs font-semibold">Editar</button></td></tr>`).join('');
-    }
-    function editClient(id) { const c = state.clients.find(x => String(x.id_cliente) === String(id)); if (!c) return; document.getElementById('cli-id').value = c.id_cliente; document.getElementById('cli-nombre').value = c.nombre; document.getElementById('cli-telefono').value = c.telefono || ''; document.getElementById('cli-limite').value = c.limite_credito || 0; document.getElementById('cli-notas').value = c.notas || ''; }
-    function openAbonoModal(id) { const c = state.clients.find(x => String(x.id_cliente) === String(id)); if (!c) return; document.getElementById('abono-client-id').value = c.id_cliente; document.getElementById('abono-client-info').textContent = `${c.nombre} • Saldo: ${fmtRD(c.saldo_pendiente)}`; document.getElementById('abono-monto').value = ''; document.getElementById('abono-ref').value = ''; document.getElementById('abono-modal').classList.remove('hidden'); }
-    async function confirmAbono() { const id = document.getElementById('abono-client-id').value, monto = Number(document.getElementById('abono-monto').value || 0), cli = state.clients.find(c => String(c.id_cliente) === String(id)); if (!cli || monto <= 0) return toast('Monto inválido.', 'warn'); const fecha = nowISO(); cli.saldo_pendiente = Math.max(0, Number(cli.saldo_pendiente || 0) - monto); cli.ultimo_abono = monto; cli.fecha_ultimo_abono = fecha; cli.metodo_ultimo_abono = document.getElementById('abono-metodo').value; state.queue.abonos_credito.push({ id_sync: uid('ABN'), id_cliente: cli.id_cliente, fecha_hora: fecha, monto, metodo: cli.metodo_ultimo_abono, referencia: document.getElementById('abono-ref').value.trim(), rol_usuario: state.user.rol }); await persistAll(); document.getElementById('abono-modal').classList.add('hidden'); renderClients(); toast('Abono registrado.', 'success'); }
-    async function savePurchase() { const code = document.getElementById('comp-barcode').value.trim(), qty = Number(document.getElementById('comp-qty').value || 0); if (!code || qty <= 0) return toast('Datos incompletos.', 'warn'); const prod = state.products.find(p => String(p.codigo_barras) === code), costNew = Number(document.getElementById('comp-cost').value || prod?.costo || 0), priceNew = Number(document.getElementById('comp-price').value || prod?.precio || 0); state.queue.compras.push({ id_compra: uid('CMP'), fecha_hora: nowISO(), suplidor: document.getElementById('comp-suplidor').value.trim(), codigo_barras: code, cantidad: qty, costo_anterior: prod?.costo || 0, costo_nuevo: costNew, precio_anterior: prod?.precio || 0, precio_nuevo: priceNew, rol_usuario: state.user.rol, id_sync: uid('SYNC-C') }); if (prod) { prod.stock = safeStock(prod.stock) + qty; prod.costo = costNew; prod.precio = priceNew; } await persistAll(); renderPurchasesAndAdjustments(); renderProducts(); toast('Compra guardada.', 'success'); }
-
-    function addProductToAdjustmentDraft(rawCode) {
-      const code = String(rawCode || '').trim();
-      if (!code) return;
-      const prod = state.products.find(p => String(p.codigo_barras) === code);
-      if (!prod) return toast(`Código ${code} no encontrado.`, 'warn');
-      const existing = state.adjustmentDraft.find(i => i.codigo_barras === prod.codigo_barras);
-      if (existing) {
-        existing.seq = Date.now() + Math.random();
-        toast(`${prod.nombre} movido arriba en la lista.`, 'info');
-      } else {
-        const actual = safeStock(prod.stock);
-        state.adjustmentDraft.push({
-          codigo_barras: prod.codigo_barras,
-          nombre: prod.nombre,
-          stock_anterior: actual,
-          stock_nuevo: actual,
-          seq: Date.now() + Math.random()
-        });
-      }
-      const inp = document.getElementById('aj-barcode');
-      inp.value = '';
-      inp.focus();
-      renderAdjustmentDraft();
-      savePosDraft();
-    }
-
-    function updateAdjustmentDraftQty(idx, val) {
-      if (!state.adjustmentDraft[idx]) return;
-      const n = Math.max(0, Number(val));
-      state.adjustmentDraft[idx].stock_nuevo = Number.isFinite(n) ? n : 0;
-      savePosDraft();
-    }
-
-    function removeAdjustmentDraftItem(idx) {
-      state.adjustmentDraft.splice(idx, 1);
-      renderAdjustmentDraft();
-      savePosDraft();
-    }
-
-    function renderAdjustmentDraft() {
-      const list = document.getElementById('aj-draft-list');
-      const count = document.getElementById('aj-draft-count');
-      if (!list) return;
-      if (count) count.textContent = `${state.adjustmentDraft.length} en lista`;
-      if (!state.adjustmentDraft.length) {
-        list.innerHTML = '<p class="text-xs text-[#5a6b62] text-center py-6">Escanea un producto para iniciar la lista de conteo.</p>';
-        return;
-      }
-      const ordered = state.adjustmentDraft
-        .map((item, idx) => ({ item, idx }))
-        .sort((a, b) => (b.item.seq || b.idx) - (a.item.seq || a.idx));
-
-      list.innerHTML = ordered.map(({ item, idx }) => `
-        <div class="px-3 py-2 grid grid-cols-12 gap-2 items-center text-xs hover:bg-[#f9faf9]">
-          <div class="col-span-4 font-bold text-[#0f1f17] truncate" title="${item.nombre}">${item.nombre}</div>
-          <div class="col-span-3 font-mono text-[11px] text-[#5a6b62] truncate">${item.codigo_barras}</div>
-          <div class="col-span-2 text-center font-bold bg-[#f3f5f3] rounded-lg py-1">${item.stock_anterior}</div>
-          <div class="col-span-2">
-            <input type="number" min="0" value="${item.stock_nuevo}"
-              oninput="updateAdjustmentDraftQty(${idx}, this.value)"
-              class="w-full rounded-lg border border-[#cbd5cf] px-1.5 py-1 text-center text-xs font-bold text-[#143827] focus:outline-none focus:ring-2 focus:ring-[#1f5139]" />
-          </div>
-          <div class="col-span-1 text-right">
-            <button type="button" onclick="removeAdjustmentDraftItem(${idx})" class="w-6 h-6 rounded-lg bg-[#6d283a]/10 hover:bg-[#6d283a]/20 text-[#6d283a] font-bold">✕</button>
-          </div>
-        </div>
-      `).join('');
-      savePosDraft();
-    }
-
-    async function saveAdjustment() {
-      if (!state.adjustmentDraft.length) return toast('Agrega al menos un producto a la lista.', 'warn');
-      const motivo = document.getElementById('aj-reason').value;
-      const fecha = nowISO();
-      const folioNum = state.adjustmentBatches.length + 1;
-      const idInventario = `INV-${String(folioNum).padStart(4, '0')}`;
-
-      const items = state.adjustmentDraft.map(item => {
-        const prod = state.products.find(p => String(p.codigo_barras) === String(item.codigo_barras));
-        const oldStock = prod ? safeStock(prod.stock) : item.stock_anterior;
-        const newStock = Math.max(0, Number(item.stock_nuevo || 0));
-        const dif = newStock - oldStock;
-        if (prod) {
-          prod.stock = newStock;
-          prod.actualizado_en = fecha;
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (raw) {
+          state = { ...state, ...raw, selectedVentas: new Set(), selectedCred: new Set() };
         }
-        const row = {
-          id_ajuste: `${idInventario}-${item.codigo_barras}`,
-          fecha_hora: fecha,
-          codigo_barras: item.codigo_barras,
-          nombre: item.nombre,
-          stock_anterior: oldStock,
-          stock_nuevo: newStock,
-          diferencia: dif,
-          motivo,
-          rol_usuario: state.user.rol,
-          id_sync: uid('SYNC-A')
-        };
-        state.queue.ajustes_inventario.push(row);
-        return row;
-      });
-
-      const productosConDif = items.filter(i => i.diferencia !== 0).length;
-      const difTotal = items.reduce((a, i) => a + i.diferencia, 0);
-
-      state.adjustmentBatches.push({
-        id_inventario: idInventario,
-        fecha_hora: fecha,
-        motivo,
-        usuario: state.user?.nombre || state.user?.rol || '',
-        total_productos: items.length,
-        productos_con_diferencia: productosConDif,
-        diferencia_total: difTotal,
-        items
-      });
-
-      state.adjustmentDraft = [];
-      await persistAll();
-      renderAdjustmentDraft();
-      renderPurchasesAndAdjustments();
-      renderProducts();
-      toast(`Inventario ${idInventario} aplicado (${items.length} prod.).`, 'success');
+      } catch {}
+      document.getElementById('cfgExecUrl').value = state.execUrl || '';
+      document.getElementById('cfgVendedor').value = state.vendedor || 'bora caja';
+      updateSyncPill();
     }
 
-    function openAdjustmentDetail(idInventario) {
-      const batch = state.adjustmentBatches.find(b => b.id_inventario === idInventario);
-      if (!batch) return;
-      activeAdjustmentBatchId = batch.id_inventario;
-      const fechaStr = new Date(batch.fecha_hora).toLocaleString('es-DO');
-      const difSign = batch.diferencia_total > 0 ? '+' : '';
-      const difText = `${difSign}${batch.diferencia_total}`;
-
-      document.getElementById('aj-detail-title').textContent = `INVENTARIO ${batch.id_inventario}`;
-      document.getElementById('aj-detail-subtitle').textContent = `${fechaStr} • ${batch.motivo}`;
-      document.getElementById('aj-detail-footer-meta').innerHTML =
-        `<strong>${fechaStr}</strong> • Prod. con dif.: <strong>${batch.productos_con_diferencia} / ${batch.total_productos}</strong> • Dif. total: <strong class="${batch.diferencia_total === 0 ? 'text-[#5a6b62]' : batch.diferencia_total > 0 ? 'text-emerald-700' : 'text-[#6d283a]'}">${difText}</strong>`;
-
-      document.getElementById('aj-print-title').textContent = `BORA POS — INVENTARIO ${batch.id_inventario}`;
-      document.getElementById('aj-print-meta').textContent = `Fecha: ${fechaStr} • Motivo: ${batch.motivo}`;
-      document.getElementById('aj-print-summary').innerHTML =
-        `<span>Fecha: ${fechaStr}</span><span>Prod. con dif.: ${batch.productos_con_diferencia} / ${batch.total_productos}</span><span>Dif. total: ${difText}</span>`;
-
-      document.getElementById('aj-detail-tbody').innerHTML = batch.items.map(i => `
-        <tr>
-          <td class="py-2 px-2 font-bold text-[#0f1f17]">${i.nombre || '—'}</td>
-          <td class="py-2 px-2 font-mono text-[11px] text-[#5a6b62]">${i.codigo_barras}</td>
-          <td class="py-2 px-2 text-center">${i.stock_anterior}</td>
-          <td class="py-2 px-2 text-center font-bold">${i.stock_nuevo}</td>
-          <td class="py-2 px-2 text-center font-bold ${i.diferencia === 0 ? 'text-[#5a6b62]' : i.diferencia > 0 ? 'text-emerald-700' : 'text-[#6d283a]'}">${i.diferencia > 0 ? '+' : ''}${i.diferencia}</td>
-          <td class="py-2 px-2">${i.motivo}</td>
-        </tr>
-      `).join('');
-      document.getElementById('adjustment-detail-modal').classList.remove('hidden');
+    function saveStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        execUrl: state.execUrl,
+        vendedor: state.vendedor,
+        productos: state.productos,
+        clientes: state.clientes,
+        ventas: state.ventas
+      }));
     }
 
-    function printAdjustmentPdf() {
-      document.getElementById('export-aj-modal').classList.add('hidden');
-      document.body.classList.add('printing-inventory');
-      window.print();
-      setTimeout(() => document.body.classList.remove('printing-inventory'), 400);
-    }
-
-    function exportAdjustmentCsv() {
-      const batch = state.adjustmentBatches.find(b => b.id_inventario === activeAdjustmentBatchId);
-      if (!batch) return;
-      const fechaStr = new Date(batch.fecha_hora).toLocaleString('es-DO');
-      const headers = ['Inventario', 'Fecha', 'Producto', 'Codigo', 'Stock Anterior', 'Stock Nuevo', 'Diferencia', 'Motivo'];
-      const rows = batch.items.map(i => [
-        batch.id_inventario,
-        fechaStr,
-        i.nombre || '',
-        i.codigo_barras,
-        i.stock_anterior,
-        i.stock_nuevo,
-        i.diferencia,
-        i.motivo
-      ]);
-      rows.push(['', '', 'RESUMEN', '', '', `Prod. dif: ${batch.productos_con_diferencia}/${batch.total_productos}`, `Dif total: ${batch.diferencia_total > 0 ? '+' : ''}${batch.diferencia_total}`, fechaStr]);
-      const csv = [headers, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }));
-      a.download = `${batch.id_inventario}.csv`;
-      a.click();
-      document.getElementById('export-aj-modal').classList.add('hidden');
-      toast(`CSV de ${batch.id_inventario} descargado.`, 'success');
-    }
-
-    function renderPurchasesAndAdjustments() {
-      document.getElementById('purchases-tbody').innerHTML = state.queue.compras.slice().reverse().map(c =>
-        `<tr><td class="py-1.5 px-2 text-xs">${c.fecha_hora.slice(0,16).replace('T',' ')}</td><td class="py-1.5 px-2">${c.suplidor||'—'}</td><td class="py-1.5 px-2 font-mono text-xs">${c.codigo_barras}</td><td class="py-1.5 px-2 font-bold">${c.cantidad}</td><td class="py-1.5 px-2">${fmtRD(c.costo_nuevo)}</td><td class="py-1.5 px-2">${fmtRD(c.precio_nuevo)}</td></tr>`
-      ).join('');
-
-      const tbody = document.getElementById('adjustments-tbody');
-      if (!state.adjustmentBatches.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-xs text-[#5a6b62]">Aún no hay inventarios aplicados.</td></tr>';
-        return;
+    function updateSyncPill() {
+      const el = document.getElementById('syncStatus');
+      if (state.execUrl) {
+        el.textContent = 'Conectado a Sheets';
+        el.className = 'status-pill ok';
+      } else {
+        el.textContent = 'Modo local';
+        el.className = 'status-pill warn';
       }
-      tbody.innerHTML = state.adjustmentBatches.slice().reverse().map(b => `
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    async function apiGetAll() {
+      if (!state.execUrl) return;
+      try {
+        const res = await fetch(state.execUrl + '?action=all');
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Error');
+        if (Array.isArray(data.productos) && data.productos.length) state.productos = data.productos;
+        if (Array.isArray(data.clientes) && data.clientes.length) state.clientes = data.clientes;
+        if (Array.isArray(data.ventas)) state.ventas = data.ventas;
+        saveStorage();
+        renderAll();
+        toast('Sincronizado con Google Sheets');
+      } catch (e) {
+        toast('Usando respaldo local: ' + e.message);
+      }
+    }
+
+    async function apiPost(payload) {
+      saveStorage();
+      if (!state.execUrl) return;
+      try {
+        await fetch(state.execUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        await apiGetAll();
+      } catch (e) {
+        toast('Guardado local; reintenta sync: ' + e.message);
+      }
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+    function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+    document.getElementById('modalClose').onclick = closeModal;
+
+    function getFilteredVentas() {
+      const cli = document.getElementById('fCliente').value.trim().toLowerCase();
+      const metodo = document.getElementById('fMetodo').value;
+      const fechaSel = document.getElementById('fFecha').value;
+      const desde = document.getElementById('fDesde').value;
+      const hasta = document.getElementById('fHasta').value;
+      const q = document.getElementById('globalSearch').value.trim().toLowerCase();
+
+      const now = new Date();
+      const ymd = d => d.toISOString().slice(0, 10);
+      const today = ymd(now);
+      const yesterday = ymd(new Date(now - 86400000));
+      const d7 = ymd(new Date(now - 7 * 86400000));
+      const d30 = ymd(new Date(now - 30 * 86400000));
+      const monthPrefix = today.slice(0, 7);
+      const prevMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString().slice(0, 7);
+
+      return state.ventas.filter(v => {
+        if (state.estadoFilter !== 'TODAS' && v.estado_pago !== state.estadoFilter) return false;
+        if (cli && !String(v.cliente).toLowerCase().includes(cli)) return false;
+        if (metodo !== 'TODOS' && String(v.metodo_pago).toLowerCase() !== metodo.toLowerCase()) return false;
+        const day = String(v.fecha || '').slice(0, 10);
+        if (fechaSel === 'HOY' && day !== today) return false;
+        if (fechaSel === 'AYER' && day !== yesterday) return false;
+        if (fechaSel === '7D' && day < d7) return false;
+        if (fechaSel === '30D' && day < d30) return false;
+        if (fechaSel === 'MES' && !day.startsWith(monthPrefix)) return false;
+        if (fechaSel === 'MES_PASADO' && !day.startsWith(prevMonth)) return false;
+        if (fechaSel === 'RANGO') {
+          if (desde && day < desde) return false;
+          if (hasta && day > hasta) return false;
+        }
+        if (q) {
+          const itemsTxt = (v.items || []).map(i => i.producto).join(' ');
+          const blob = `${v.id_venta} ${v.fecha} ${v.vendedor} ${v.cliente} ${itemsTxt} ${v.total} ${v.pagado} ${v.balance} ${v.estado_pago}`.toLowerCase();
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function prodSummaryText(v) {
+      const items = v.items || [];
+      if (!items.length) return 'Sin detalle';
+      const first = `${items[0].cantidad} ${items[0].producto}`;
+      return items.length > 1 ? `${first} + ${items.length - 1} Productos` : first;
+    }
+
+    function renderVentas() {
+      const list = getFilteredVentas();
+      const total = list.reduce((a, b) => a + Number(b.total || 0), 0);
+      const pagado = list.reduce((a, b) => a + Number(b.pagado || 0), 0);
+      const balance = list.reduce((a, b) => a + Number(b.balance || 0), 0);
+      const tax = list.reduce((a, b) => a + Number(b.impuestos || 0), 0);
+      const pct = total > 0 ? Math.round((pagado / total) * 100) : 0;
+
+      document.getElementById('kpiTotal').textContent = RD(total);
+      document.getElementById('kpiCount').textContent = `${list.length} ventas`;
+      document.getElementById('kpiPagado').textContent = RD(pagado);
+      document.getElementById('kpiBalance').textContent = RD(balance);
+      document.getElementById('kpiPct').textContent = `${pct}%`;
+      document.getElementById('kpiBar').style.width = `${pct}%`;
+
+      document.getElementById('ftTotal').textContent = RD(total);
+      document.getElementById('ftPagado').textContent = RD(pagado);
+      document.getElementById('ftBalance').textContent = RD(balance);
+      document.getElementById('ftTax').textContent = RD(tax);
+
+      const btnPM = document.getElementById('btnPagoMultipleVentas');
+      btnPM.classList.toggle('hidden', state.estadoFilter !== 'ADEUDADO');
+
+      const body = document.getElementById('ventasBody');
+      body.innerHTML = list.map(v => `
         <tr>
-          <td class="py-2 px-2.5 text-xs">${new Date(b.fecha_hora).toLocaleString('es-DO')}</td>
-          <td class="py-2 px-2.5 font-mono font-bold text-[#143827]">${b.id_inventario}</td>
-          <td class="py-2 px-2.5 font-bold">${b.productos_con_diferencia} / ${b.total_productos}</td>
-          <td class="py-2 px-2.5 font-bold ${b.diferencia_total === 0 ? 'text-[#5a6b62]' : b.diferencia_total > 0 ? 'text-emerald-700' : 'text-[#6d283a]'}">${b.diferencia_total > 0 ? '+' : ''}${b.diferencia_total}</td>
-          <td class="py-2 px-2.5 text-right">
-            <button type="button" onclick="openAdjustmentDetail('${b.id_inventario}')" class="px-3 py-1 rounded-lg bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] text-xs font-bold">Ver</button>
+          <td><input type="checkbox" class="chk-venta" data-id="${v.id_venta}" ${state.selectedVentas.has(v.id_venta) ? 'checked' : ''} /></td>
+          <td>${v.id_venta}</td>
+          <td>${v.fecha}</td>
+          <td>${v.vendedor}</td>
+          <td>${v.cliente}</td>
+          <td>${prodSummaryText(v)}</td>
+          <td>${RD(v.total)}</td>
+          <td>${RD(v.pagado)}</td>
+          <td>${RD(v.balance)}</td>
+          <td>${RD(v.impuestos)}</td>
+          <td><span class="badge ${v.estado_pago === 'PAGADO' ? 'ok' : 'bad'}">${v.estado_pago}</span></td>
+          <td>
+            <div class="dropdown">
+              <button class="btn" onclick="toggleRowMenu(event, 'rm-${v.id_venta}')">⚙️</button>
+              <div class="dropdown-menu" id="rm-${v.id_venta}">
+                <button onclick="openDetalle('${v.id_venta}')">Detalle de la venta</button>
+                <button onclick="openTirilla('${v.id_venta}')">Tirilla</button>
+                <button onclick="window.print()">PDF</button>
+                <button onclick="openVerPagos('${v.id_venta}')">Ver pagos</button>
+                <button onclick="openAddPago('${v.id_venta}')">Añadir pago</button>
+                <button onclick="openDuplicar('${v.id_venta}')">Duplicar venta</button>
+                <button onclick="openEditar('${v.id_venta}')">Editar venta</button>
+                <button style="color:var(--bad)" onclick="borrarVenta('${v.id_venta}')">Borrar venta</button>
+              </div>
+            </div>
           </td>
         </tr>
       `).join('');
     }
 
-    function updateShiftUI() {
-      const open = Boolean(state.shift && state.shift.abierto);
-      document.getElementById('shift-status-badge').textContent = open ? 'Abierta' : 'Cerrada';
-      document.getElementById('hist-open-box').classList.toggle('hidden', open);
-      document.getElementById('hist-active-box').classList.toggle('hidden', !open);
-      document.getElementById('btn-header-close-shift').classList.toggle('hidden', !open);
-      document.getElementById('user-subtitle').textContent = `Usuario: ${state.user?.nombre || ''} • Caja: ${open ? 'Abierta' : 'Cerrada'}`;
-      if (open) {
-        const s = state.shift;
-        const exp = Number(s.efectivo_inicial || 0) + Number(s.ventas_efectivo || 0) - Number(s.gastos || 0);
-        document.getElementById('hist-open-time').textContent = new Date(s.fecha_apertura).toLocaleString('es-DO');
-        document.getElementById('hist-initial-cash').textContent = fmtRD(s.efectivo_inicial || 0);
-        document.getElementById('hist-expected-cash').textContent = fmtRD(exp);
+    function toggleRowMenu(e, id) {
+      e.stopPropagation();
+      document.querySelectorAll('.dropdown-menu').forEach(m => { if (m.id !== id) m.classList.remove('open'); });
+      document.getElementById(id).classList.toggle('open');
+    }
+    document.addEventListener('click', () => document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('open')));
+
+    function buildPieData() {
+      const byMonth = {}, byWeek = {}, byDay = {}, byProd = {};
+      state.ventas.forEach(v => {
+        const d = String(v.fecha || '');
+        const m = d.slice(0, 7) || 'N/A';
+        const dt = new Date(d.replace(' ', 'T'));
+        const w = isNaN(dt) ? 'Sem 1' : 'Sem ' + Math.ceil(dt.getDate() / 7);
+        const day = isNaN(dt) ? 'Día' : ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][dt.getDay()];
+        byMonth[m] = (byMonth[m] || 0) + Number(v.total || 0);
+        byWeek[w] = (byWeek[w] || 0) + Number(v.total || 0);
+        byDay[day] = (byDay[day] || 0) + Number(v.total || 0);
+        (v.items || []).forEach(it => {
+          byProd[it.producto] = (byProd[it.producto] || 0) + Number(it.subtotal || 0);
+        });
+      });
+      return [
+        { key: 'mes', title: 'Mes que más vende', entries: Object.entries(byMonth) },
+        { key: 'semana', title: 'Semana que más vende', entries: Object.entries(byWeek) },
+        { key: 'dia', title: 'Día que más vende', entries: Object.entries(byDay) },
+        { key: 'prod', title: 'Productos (rotación)', entries: Object.entries(byProd) }
+      ];
+    }
+
+    const palette = ['#1f5c43', '#2d7a5a', '#4ea87e', '#d97706', '#2563eb', '#6b7280'];
+
+    function renderResumen(highlightKey = null, highlightLabel = null) {
+      const groups = buildPieData();
+      const grid = document.getElementById('chartsGrid');
+      grid.innerHTML = groups.map(g => {
+        const sum = g.entries.reduce((a, [, val]) => a + val, 0) || 1;
+        let acc = 0;
+        const stops = g.entries.map(([k, val], i) => {
+          const start = (acc / sum) * 360;
+          acc += val;
+          const end = (acc / sum) * 360;
+          return `${palette[i % palette.length]} ${start}deg ${end}deg`;
+        });
+        return `
+          <div class="pie-card">
+            <h4 style="margin:0 0 10px;">${g.title}</h4>
+            <div class="pie-wrap">
+              <div class="pie" style="background:conic-gradient(${stops.join(',') || '#e5e7eb 0 360deg'})" onclick="openPieDetail('${g.key}')"></div>
+              <div class="legend">
+                ${g.entries.map(([k, val], i) => `
+                  <div class="legend-item" onclick="openPieDetail('${g.key}', '${k.replace(/'/g, '')}')">
+                    <span class="dot" style="background:${palette[i % palette.length]}"></span>
+                    <span>${k}: <strong>${RD(val)}</strong></span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      if (highlightKey) openPieDetail(highlightKey, highlightLabel);
+    }
+
+    function openPieDetail(key, label = null) {
+      const g = buildPieData().find(x => x.key === key);
+      if (!g) return;
+      const rows = g.entries.sort((a, b) => b[1] - a[1]).map(([k, v]) => `
+        <tr style="${label === k ? 'background:var(--brand-soft);' : ''}">
+          <td>${k}</td><td>${RD(v)}</td>
+        </tr>
+      `).join('');
+      openModal(g.title + (label ? ` — ${label}` : ''), `
+        <div class="table-wrap"><table><thead><tr><th>Elemento</th><th>Monto</th></tr></thead><tbody>${rows}</tbody></table></div>
+      `);
+    }
+
+    function renderProductos() {
+      const q = state.prodQuery.trim().toLowerCase();
+      const map = {};
+      state.ventas.forEach(v => (v.items || []).forEach(it => {
+        const k = it.producto;
+        if (!map[k]) map[k] = { codigo: it.codigo || '-', producto: k, qty: 0, rev: 0 };
+        map[k].qty += Number(it.cantidad || 0);
+        map[k].rev += Number(it.subtotal || 0);
+      }));
+      const arr = Object.values(map).filter(x => !q || x.producto.toLowerCase().includes(q) || x.codigo.toLowerCase().includes(q));
+      const insight = document.getElementById('prodInsight');
+      if (q && arr.length === 1) {
+        const p = arr[0];
+        const sug = p.qty <= 2 ? 'Sugerencia: aplicar descuento 10%–15%' : 'Rotación saludable';
+        insight.classList.remove('hidden');
+        insight.innerHTML = `<div class="lbl">Rendimiento de ${p.producto}</div><div class="val">${p.qty} uds · ${RD(p.rev)}</div><div class="sub">${sug}</div>`;
+      } else {
+        insight.classList.add('hidden');
       }
-      document.getElementById('closures-tbody').innerHTML = state.queue.cierres_caja.slice().reverse().map(ci => `<tr><td class="py-1.5 px-2 font-mono text-xs">${ci.id_cierre}</td><td class="py-1.5 px-2">${ci.usuario_nombre || ci.rol_usuario}</td><td class="py-1.5 px-2">${fmtRD(Number(ci.efectivo_inicial)+Number(ci.ventas_efectivo))}</td><td class="py-1.5 px-2">${fmtRD(ci.efectivo_contado)}</td><td class="py-1.5 px-2 font-bold">${fmtRD(ci.diferencia_efectivo)}</td><td class="py-1.5 px-2 text-xs text-[#5a6b62]">${ci.notas || '—'}</td></tr>`).join('');
+      document.getElementById('prodBody').innerHTML = arr.map(p => `
+        <tr>
+          <td>${p.codigo}</td><td>${p.producto}</td><td>${p.qty}</td><td>${RD(p.rev)}</td>
+          <td>${p.qty >= 5 ? 'Alta' : p.qty >= 3 ? 'Media' : 'Baja'}</td>
+          <td>${p.qty <= 2 ? 'Evaluar descuento' : 'Mantener'}</td>
+        </tr>
+      `).join('');
     }
-    function renderAll() { renderCategories(); renderProducts(); renderCart(); renderClients(); renderAdjustmentDraft(); renderPurchasesAndAdjustments(); updateShiftUI(); updateQueueBadge(); updateHeldBadge(); }
 
-    async function init() {
-      db = await openDB();
-      state.products = (await idbGet('products')) || [];
-      state.clients = (await idbGet('clients')) || [];
-      state.users = (await idbGet('users')) || [...DEFAULT_USERS];
-      state.queue = (await idbGet('queue')) || state.queue;
-      state.adjustmentBatches = (await idbGet('adjustmentBatches')) || [];
-      restorePosDraft();
-      document.getElementById('cfg-exec-url').value = state.execUrl; document.getElementById('cfg-ticket-width').value = state.ticketWidth;
-      updateNetworkUI(); updateQueueBadge(); updateHeldBadge();
-      window.addEventListener('online', () => { updateNetworkUI(); syncQueueNow(); }); window.addEventListener('offline', updateNetworkUI);
-      document.querySelectorAll('.pin-key').forEach(b => b.onclick = () => { const i = document.getElementById('login-pin'); i.value = (i.value + b.dataset.pin).slice(0, 8); });
-      document.getElementById('pin-clear').onclick = () => document.getElementById('login-pin').value = '';
-      document.getElementById('pin-enter').onclick = attemptLogin;
-      document.getElementById('login-pin').addEventListener('keydown', e => { if (e.key === 'Enter') attemptLogin(); });
-      document.getElementById('btn-go-home').onclick = () => switchTab('inicio');
-      document.getElementById('btn-nav-inicio').onclick = () => switchTab('inicio');
-      document.getElementById('btn-header-close-shift').onclick = openCloseShiftModal;
-      document.getElementById('btn-open-shift-modal').onclick = () => openShiftModal(null);
-      document.getElementById('btn-open-close-modal').onclick = openCloseShiftModal;
-      document.getElementById('btn-cancel-open-shift').onclick = () => { pendingTabAfterOpenShift = null; document.getElementById('open-shift-modal').classList.add('hidden'); };
-      document.getElementById('btn-confirm-open-shift').onclick = () => {
-        const initCash = Math.max(0, Number(document.getElementById('shift-initial-cash').value || 0));
-        state.shift = { id_cierre: uid('CIE'), fecha_apertura: nowISO(), usuario_nombre: state.user?.nombre || '', abierto: true, efectivo_inicial: initCash, ventas_efectivo: 0, ventas_transferencia: 0, ventas_bonos: 0, ventas_credito: 0, ventas_otros: 0, gastos: 0 };
-        localStorage.setItem('BORA_SHIFT', JSON.stringify(state.shift));
-        document.getElementById('open-shift-modal').classList.add('hidden');
-        updateShiftUI();
-        toast('Caja abierta.', 'success');
-        const nextTab = pendingTabAfterOpenShift;
-        pendingTabAfterOpenShift = null;
-        if (nextTab) switchTab(nextTab);
-      };
-      document.getElementById('close-counted').oninput = updateCloseDiff;
-      document.getElementById('btn-x-close-shift').onclick = () => document.getElementById('close-shift-modal').classList.add('hidden');
-      document.getElementById('btn-cancel-close-shift').onclick = () => document.getElementById('close-shift-modal').classList.add('hidden');
-      document.getElementById('btn-print-close-shift').onclick = () => window.print();
-      document.getElementById('btn-close-shift').onclick = async () => {
-        if (!state.shift?.abierto) return toast('Sin caja abierta.', 'warn');
-        const s = state.shift;
-        const esperado = Number(s.efectivo_inicial || 0) + Number(s.ventas_efectivo || 0) - Number(s.gastos || 0);
-        const raw = document.getElementById('close-counted').value;
-        const counted = raw === '' ? esperado : Number(raw || 0);
-        state.queue.cierres_caja.push({ ...s, abierto: false, fecha_cierre: nowISO(), rol_usuario: state.user.rol, usuario_nombre: state.user.nombre, efectivo_contado: counted, diferencia_efectivo: counted - esperado, notas: document.getElementById('close-notes').value.trim() });
-        state.shift = null;
-        localStorage.removeItem('BORA_SHIFT');
-        document.getElementById('close-shift-modal').classList.add('hidden');
-        await persistAll();
-        updateShiftUI();
-        switchTab('inicio');
-        toast('Caja cerrada y guardada en historial.', 'success');
-      };
-      document.getElementById('btn-sync').onclick = syncQueueNow;
-      document.getElementById('btn-logout').onclick = () => {
-        sessionStorage.removeItem(SESSION_KEY);
-        sessionStorage.removeItem(TAB_KEY);
-        state.user = null;
-        document.getElementById('login-user').value = '';
-        document.getElementById('login-pin').value = '';
-        document.getElementById('app-shell').classList.add('hidden');
-        document.getElementById('login-screen').classList.remove('hidden');
-      };
-      const barcodeInp = document.getElementById('barcode-input');
-      barcodeInp.addEventListener('input', renderProducts);
-      barcodeInp.addEventListener('keydown', e => { if (e.key === 'Enter') { const code = barcodeInp.value.trim(), ex = state.products.find(p => String(p.codigo_barras) === code); if (ex) { addToCart(ex.codigo_barras, true); barcodeInp.value = ''; renderProducts(); } } });
-      document.getElementById('btn-clear-search').onclick = () => { barcodeInp.value = ''; renderProducts(); };
-      document.getElementById('btn-venta-rapida').onclick = abrirVentaRapida;
-      document.getElementById('vr-cancel').onclick = () => document.getElementById('vr-modal').classList.add('hidden');
-      document.getElementById('vr-confirm').onclick = confirmarVentaRapida;
-      document.getElementById('vr-precio').addEventListener('keydown', e => { if (e.key === 'Enter') confirmarVentaRapida(); });
-      document.getElementById('btn-hold-sale').onclick = holdCurrentSale;
-      document.getElementById('btn-open-held').onclick = openHeldSalesModal;
-      document.getElementById('btn-close-held').onclick = () => document.getElementById('held-sales-modal').classList.add('hidden');
-      document.getElementById('client-search-input').oninput = syncClientSearchInput;
-      document.getElementById('btn-clear-client').onclick = () => { resetTicketState(); renderCart(); toast('Cliente y ticket limpiados.', 'info'); };
-      document.getElementById('cart-notes').addEventListener('input', savePosDraft);
-      document.getElementById('aj-reason').addEventListener('change', savePosDraft);
-      document.getElementById('btn-close-weight').onclick = () => { pendingWeightProduct = null; document.getElementById('weight-modal').classList.add('hidden'); };
-      document.getElementById('btn-apply-weight').onclick = applyWeightModal;
-      document.getElementById('weight-input').addEventListener('keydown', e => { if (e.key === 'Enter') applyWeightModal(); });
-      document.getElementById('btn-open-discount').onclick = openDiscountModal;
-      document.getElementById('btn-close-discount').onclick = () => document.getElementById('discount-modal').classList.add('hidden');
-      document.getElementById('btn-disc-pct').onclick = () => setDiscountTypeUI('pct');
-      document.getElementById('btn-disc-fix').onclick = () => setDiscountTypeUI('fix');
-      document.getElementById('btn-apply-discount').onclick = applyDiscountFromModal;
-      document.getElementById('discount-modal-input').addEventListener('keydown', e => { if (e.key === 'Enter') applyDiscountFromModal(); });
-      document.getElementById('btn-open-shipping').onclick = openShippingModal;
-      document.getElementById('btn-close-shipping').onclick = () => document.getElementById('shipping-modal').classList.add('hidden');
-      document.getElementById('btn-apply-shipping').onclick = applyShippingFromModal;
-      document.getElementById('shipping-modal-input').addEventListener('keydown', e => { if (e.key === 'Enter') applyShippingFromModal(); });
-      document.getElementById('btn-checkout').onclick = openCheckoutModal;
-      document.getElementById('btn-close-checkout').onclick = () => document.getElementById('checkout-modal').classList.add('hidden');
-      document.getElementById('btn-add-payment').onclick = () => { state.payments.push({ metodo: 'EFECTIVO', monto: 0, referencia: '' }); renderPayments(calcCartTotals().total); };
-      document.getElementById('btn-confirm-checkout').onclick = checkoutSale;
-      document.getElementById('btn-preview-ticket').onclick = openCurrentTicketPreview;
-      document.getElementById('cli-search').oninput = renderClients;
-      document.getElementById('btn-reset-client').onclick = () => { ['cli-id','cli-nombre','cli-telefono','cli-notas'].forEach(id => document.getElementById(id).value = ''); document.getElementById('cli-limite').value = '2000'; };
-      document.getElementById('btn-save-client').onclick = async () => { const nombre = document.getElementById('cli-nombre').value.trim(); if (!nombre) return toast('Nombre requerido.', 'warn'); const id = document.getElementById('cli-id').value || uid('CLI'), idx = state.clients.findIndex(c => String(c.id_cliente) === id), obj = { id_cliente: id, nombre, telefono: document.getElementById('cli-telefono').value.trim(), limite_credito: Number(document.getElementById('cli-limite').value||0), saldo_pendiente: idx>-1?state.clients[idx].saldo_pendiente:0, ultimo_abono: idx>-1?state.clients[idx].ultimo_abono:0, fecha_ultimo_abono: idx>-1?state.clients[idx].fecha_ultimo_abono:'', metodo_ultimo_abono: idx>-1?state.clients[idx].metodo_ultimo_abono:'', notas: document.getElementById('cli-notas').value.trim() }; if (idx>-1) state.clients[idx]=obj; else state.clients.push(obj); state.queue.clientes.push(obj); await persistAll(); renderClients(); document.getElementById('btn-reset-client').click(); toast('Cliente guardado.', 'success'); };
-      document.getElementById('btn-close-abono').onclick = () => document.getElementById('abono-modal').classList.add('hidden');
-      document.getElementById('btn-confirm-abono').onclick = confirmAbono;
-      document.getElementById('btn-save-purchase').onclick = savePurchase;
-      const ajInp = document.getElementById('aj-barcode');
-      ajInp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addProductToAdjustmentDraft(ajInp.value); } });
-      document.getElementById('btn-aj-add').onclick = () => addProductToAdjustmentDraft(ajInp.value);
-      document.getElementById('btn-aj-clear').onclick = () => { state.adjustmentDraft = []; renderAdjustmentDraft(); };
-      document.getElementById('btn-save-adjustment').onclick = saveAdjustment;
-      document.getElementById('btn-close-aj-detail').onclick = () => document.getElementById('adjustment-detail-modal').classList.add('hidden');
-      document.getElementById('btn-done-aj-detail').onclick = () => document.getElementById('adjustment-detail-modal').classList.add('hidden');
-      document.getElementById('btn-print-aj-detail').onclick = () => document.getElementById('export-aj-modal').classList.remove('hidden');
-      document.getElementById('btn-close-export-aj').onclick = () => document.getElementById('export-aj-modal').classList.add('hidden');
-      document.getElementById('btn-export-aj-pdf').onclick = printAdjustmentPdf;
-      document.getElementById('btn-export-aj-excel').onclick = exportAdjustmentCsv;
-      document.getElementById('btn-close-ticket').onclick = () => document.getElementById('ticket-modal').classList.add('hidden');
-      document.getElementById('btn-done-ticket').onclick = () => document.getElementById('ticket-modal').classList.add('hidden');
-      document.getElementById('btn-print-ticket').onclick = () => window.print();
-      document.getElementById('btn-save-config').onclick = () => { state.execUrl = document.getElementById('cfg-exec-url').value.trim(); state.ticketWidth = document.getElementById('cfg-ticket-width').value; localStorage.setItem('BORA_EXEC_URL', state.execUrl); localStorage.setItem('BORA_TICKET_WIDTH', state.ticketWidth); toast('Guardado.', 'success'); };
-      document.getElementById('btn-test-pull').onclick = pullFromSheet;
-      document.getElementById('btn-seed-demo').onclick = async () => { state.products = [...DEMO_PRODUCTS]; state.clients = [...DEMO_CLIENTS]; await persistAll(); renderAll(); toast('Demo cargado.', 'success'); };
-      document.getElementById('btn-export-json').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ products: state.products, clients: state.clients, queue: state.queue, adjustmentBatches: state.adjustmentBatches }, null, 2)], { type: 'application/json' })); a.download = `respaldo-bora-${Date.now()}.json`; a.click(); };
-      document.getElementById('input-import-json').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; const d = JSON.parse(await f.text()); if (Array.isArray(d.products)) state.products = d.products; if (Array.isArray(d.clients)) state.clients = d.clients; if (Array.isArray(d.adjustmentBatches)) state.adjustmentBatches = d.adjustmentBatches; if (d.queue) state.queue = { ...state.queue, ...d.queue }; await persistAll(); renderAll(); toast('Importado.', 'success'); };
-      document.getElementById('btn-export-products-csv').onclick = () => { const h = ['codigo_barras','nombre','marca','categoria','unidad','url_foto','costo','precio','stock','disponibilidad','itbis','activo','actualizado_en']; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([[h.join(','), ...state.products.map(p => h.map(k => `"${String(p[k] ?? '').replace(/"/g,'""')}"`).join(','))].join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = 'productos_bora.csv'; a.click(); };
+    function renderCredito() {
+      const q = state.credQuery.trim().toLowerCase();
+      const list = state.ventas.filter(v => Number(v.balance || 0) > 0 && (!q || String(v.cliente).toLowerCase().includes(q)));
+      const btn = document.getElementById('btnPagoMultipleCredito');
+      btn.textContent = `Pagar múltiples facturas (${state.selectedCred.size})`;
+      btn.classList.toggle('hidden', state.selectedCred.size === 0);
 
-      try {
-        const savedSession = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
-        const foundUser = savedSession && state.users.find(u => u.id_usuario === savedSession.id_usuario || u.nombre === savedSession.nombre);
-        if (foundUser) {
-          const savedTab = sessionStorage.getItem(TAB_KEY) || 'inicio';
-          activateSession(foundUser, savedTab, true);
-        }
-      } catch (_) {}
+      document.getElementById('credBody').innerHTML = list.map(v => `
+        <tr>
+          <td><input type="checkbox" class="chk-cred" data-id="${v.id_venta}" ${state.selectedCred.has(v.id_venta) ? 'checked' : ''} /></td>
+          <td>${v.id_venta}</td><td>${v.fecha}</td><td>${v.vendedor}</td><td>${v.cliente}</td>
+          <td>${prodSummaryText(v)}</td><td>${RD(v.total)}</td><td>${RD(v.pagado)}</td><td>${RD(v.balance)}</td>
+          <td>${RD(v.impuestos)}</td><td><span class="badge bad">ADEUDADO</span></td>
+          <td><button class="btn" onclick="openAddPago('${v.id_venta}')">Abonar</button></td>
+        </tr>
+      `).join('');
     }
-    window.addEventListener('DOMContentLoaded', init);
+
+    function renderHistorial() {
+      const rows = [];
+      state.ventas.forEach(v => (v.pagos || []).forEach(p => rows.push({ ...p, id_venta: v.id_venta, cliente: p.cliente || v.cliente })));
+      document.getElementById('historialBody').innerHTML = rows.map(p => `
+        <tr><td>${p.id_pago}</td><td>${p.id_venta}</td><td>${p.fecha}</td><td>${p.cliente}</td><td>${RD(p.monto)}</td><td>${p.metodo_pago}</td><td>${p.referencia || '-'}</td></tr>
+      `).join('');
+    }
+
+    function openDetalle(id) {
+      const v = state.ventas.find(x => x.id_venta === id);
+      if (!v) return;
+      openModal(`Detalle de venta #${v.id_venta}`, `
+        <p><strong>Cliente:</strong> ${v.cliente} · <strong>Fecha:</strong> ${v.fecha}</p>
+        <div class="table-wrap"><table><thead><tr><th>Producto</th><th>Precio</th><th>Cant.</th><th>Desc.</th><th>Subtotal</th></tr></thead>
+        <tbody>${(v.items || []).map(i => `<tr><td>${i.producto}</td><td>${RD(i.precio_unitario)}</td><td>${i.cantidad}</td><td>${RD(i.descuento)}</td><td>${RD(i.subtotal)}</td></tr>`).join('')}</tbody></table></div>
+      `);
+    }
+
+    function openTirilla(id) {
+      const v = state.ventas.find(x => x.id_venta === id);
+      if (!v) return;
+      openModal(`Tirilla #${v.id_venta}`, `
+        <div style="font-family:monospace; max-width:300px; margin:0 auto;">
+          <div style="text-align:center; font-weight:800;">Bora</div>
+          <div>Factura: #${v.id_venta}</div><div>Fecha: ${v.fecha}</div><div>Cliente: ${v.cliente}</div><hr/>
+          ${(v.items || []).map(i => `<div>${i.cantidad}x ${i.producto} — ${RD(i.subtotal)}</div>`).join('')}<hr/>
+          <div>Total: ${RD(v.total)}</div><div>Pagado: ${RD(v.pagado)}</div><div>Balance: ${RD(v.balance)}</div>
+        </div>
+      `);
+    }
+
+    function openVerPagos(id) {
+      const v = state.ventas.find(x => x.id_venta === id);
+      if (!v) return;
+      openModal(`Pagos de venta #${v.id_venta}`, `
+        <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Monto</th><th>Método</th><th>Ref.</th></tr></thead>
+        <tbody>${(v.pagos || []).map(p => `<tr><td>${p.fecha}</td><td>${RD(p.monto)}</td><td>${p.metodo_pago}</td><td>${p.referencia || '-'}</td></tr>`).join('') || '<tr><td colspan="4">Sin abonos registrados</td></tr>'}</tbody></table></div>
+      `);
+    }
+
+    function openAddPago(id) {
+      const v = state.ventas.find(x => x.id_venta === id);
+      if (!v) return;
+      openModal(`Añadir pago — #${v.id_venta}`, `
+        <p>Cliente: <strong>${v.cliente}</strong> · Balance: <strong>${RD(v.balance)}</strong></p>
+        <div class="filters">
+          <div><label>Monto</label><input type="number" id="mPagoMonto" step="0.01" max="${v.balance}" value="${v.balance}" /></div>
+          <div><label>Método</label><select id="mPagoMetodo"><option>Efectivo</option><option>Transferencia</option><option>Bonos</option></select></div>
+          <div><label>Referencia</label><input type="text" id="mPagoRef" /></div>
+        </div>
+        <button class="btn btn-primary" onclick="confirmAddPago('${id}')">Guardar pago</button>
+      `);
+    }
+
+    async function confirmAddPago(id) {
+      const monto = Number(document.getElementById('mPagoMonto').value || 0);
+      const metodo = document.getElementById('mPagoMetodo').value;
+      const ref = document.getElementById('mPagoRef').value;
+      const v = state.ventas.find(x => x.id_venta === id);
+      if (!v || monto <= 0) return;
+      const apl = Math.min(v.balance, monto);
+      v.pagado = +(v.pagado + apl).toFixed(2);
+      v.balance = Math.max(0, +(v.total - v.pagado).toFixed(2));
+      v.estado_pago = v.balance <= 0.009 ? 'PAGADO' : 'ADEUDADO';
+      v.pagos = v.pagos || [];
+      v.pagos.push({ id_pago: 'PAG-' + Date.now(), fecha: new Date().toISOString().slice(0, 19).replace('T', ' '), cliente: v.cliente, monto: apl, metodo_pago: metodo, referencia: ref });
+      closeModal();
+      renderAll();
+      await apiPost({ action: 'add_pago', pago: { id_venta: id, cliente: v.cliente, monto: apl, metodo_pago: metodo, referencia: ref } });
+    }
+
+    function openPagoMultiple(ids) {
+      const selected = state.ventas.filter(v => ids.includes(v.id_venta) && v.balance > 0);
+      const totalPend = selected.reduce((a, b) => a + b.balance, 0);
+      openModal(`Pagar múltiples (${selected.length})`, `
+        <p>Pendiente total: <strong>${RD(totalPend)}</strong> (se aplica desde la más antigua)</p>
+        <div class="filters">
+          <div><label>Monto a aplicar</label><input type="number" id="pmMonto" step="0.01" value="${totalPend}" /></div>
+          <div><label>Método</label><select id="pmMetodo"><option>Efectivo</option><option>Transferencia</option><option>Bonos</option></select></div>
+        </div>
+        <button class="btn btn-primary" onclick="confirmPagoMultiple(${JSON.stringify(ids).replace(/"/g, '&quot;')})">Aplicar pago múltiple</button>
+      `);
+    }
+
+    async function confirmPagoMultiple(ids) {
+      let rest = Number(document.getElementById('pmMonto').value || 0);
+      const metodo = document.getElementById('pmMetodo').value;
+      const ordered = state.ventas.filter(v => ids.includes(v.id_venta) && v.balance > 0).sort((a, b) => a.fecha.localeCompare(b.fecha));
+      ordered.forEach(v => {
+        if (rest <= 0) return;
+        const ab = Math.min(v.balance, rest);
+        v.pagado = +(v.pagado + ab).toFixed(2);
+        v.balance = Math.max(0, +(v.total - v.pagado).toFixed(2));
+        v.estado_pago = v.balance <= 0.009 ? 'PAGADO' : 'ADEUDADO';
+        v.pagos = v.pagos || [];
+        v.pagos.push({ id_pago: 'PAG-' + Date.now(), fecha: new Date().toISOString().slice(0, 19).replace('T', ' '), cliente: v.cliente, monto: ab, metodo_pago: metodo, referencia: 'Múltiple' });
+        rest = +(rest - ab).toFixed(2);
+      });
+      state.selectedVentas.clear();
+      state.selectedCred.clear();
+      closeModal();
+      renderAll();
+      await apiPost({ action: 'pago_multiple', ids_venta: ids, monto: Number(document.getElementById('pmMonto')?.value || 0) || ordered.reduce((a,b)=>a+b.pagado,0), metodo_pago: metodo });
+    }
+
+    function openDuplicar(id) {
+      const orig = state.ventas.find(x => x.id_venta === id);
+      if (!orig) return;
+      const draftItems = (orig.items || []).map(i => ({ ...i }));
+      openModal(`Duplicar venta #${orig.id_venta}`, `
+        <div class="two-col">
+          <div>
+            <div style="display:flex; gap:8px; margin-bottom:10px;">
+              <input type="text" id="dupSearch" placeholder="Buscar o escanear código de producto..." oninput="renderDupCatalog()" />
+            </div>
+            <div id="dupCatalog" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Producto (Código - Nombre)</th><th>Precio</th><th>Cant.</th><th>Desc.</th><th>Subtotal</th><th></th></tr></thead>
+                <tbody id="dupBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card" style="box-shadow:none;">
+            <label>Cliente</label>
+            <select id="dupCliente">${state.clientes.map(c => `<option ${c.nombre === orig.cliente ? 'selected' : ''}>${c.nombre}</option>`).join('')}</select>
+            <label style="margin-top:8px;">Estado del pago</label>
+            <select id="dupEstado"><option value="PAGADO">Pagado</option><option value="ADEUDADO">Adeudado</option></select>
+            <label style="margin-top:8px;">Referencia de pago</label>
+            <input type="text" id="dupRef" />
+            <label style="margin-top:8px;">Cantidad</label>
+            <input type="number" id="dupCantPagada" step="0.01" value="${orig.total}" />
+            <label style="margin-top:8px;">Pagando en</label>
+            <select id="dupMetodo"><option>Efectivo</option><option>Transferencia</option><option>Bonos</option><option>Crédito</option></select>
+            <label style="margin-top:8px;">Nota de pago</label>
+            <textarea id="dupNota" rows="2"></textarea>
+            <div style="margin-top:12px; display:flex; gap:8px; justify-content:flex-end;">
+              <button class="btn" onclick="closeModal()">Cancelar</button>
+              <button class="btn btn-primary" id="btnConfirmDup">Confirmar venta duplicada</button>
+            </div>
+          </div>
+        </div>
+      `);
+      window._dupItems = draftItems;
+      window.renderDupCatalog = () => {
+        const q = (document.getElementById('dupSearch').value || '').toLowerCase();
+        const matches = state.productos.filter(p => (p.nombre || '').toLowerCase().includes(q) || (p.codigo_barras || '').toLowerCase().includes(q)).slice(0, 6);
+        document.getElementById('dupCatalog').innerHTML = matches.map(p => `
+          <button class="btn" onclick="addDupItem('${p.codigo_barras}')">+ ${p.nombre}</button>
+        `).join('');
+      };
+      window.addDupItem = code => {
+        const p = state.productos.find(x => x.codigo_barras === code);
+        if (!p) return;
+        window._dupItems.push({ codigo: p.codigo_barras, producto: p.nombre, precio_unitario: Number(p.precio || 0), cantidad: 1, descuento: 0, subtotal: Number(p.precio || 0) });
+        renderDupTable();
+      };
+      window.renderDupTable = () => {
+        const body = document.getElementById('dupBody');
+        let sum = 0;
+        body.innerHTML = window._dupItems.map((it, idx) => {
+          it.subtotal = Math.max(0, (it.precio_unitario * it.cantidad) - it.descuento);
+          sum += it.subtotal;
+          return `<tr>
+            <td>${it.codigo} - ${it.producto}</td>
+            <td>${RD(it.precio_unitario)}</td>
+            <td><input type="number" min="1" value="${it.cantidad}" style="width:68px" onchange="window._dupItems[${idx}].cantidad=+this.value;renderDupTable()" /></td>
+            <td><input type="number" min="0" value="${it.descuento}" style="width:74px" onchange="window._dupItems[${idx}].descuento=+this.value;renderDupTable()" /></td>
+            <td>${RD(it.subtotal)}</td>
+            <td><button class="btn btn-danger" onclick="window._dupItems.splice(${idx},1);renderDupTable()">✕</button></td>
+          </tr>`;
+        }).join('');
+        document.getElementById('dupCantPagada').value = sum.toFixed(2);
+      };
+      renderDupCatalog();
+      renderDupTable();
+      document.getElementById('btnConfirmDup').onclick = async () => {
+        const total = window._dupItems.reduce((a, b) => a + b.subtotal, 0);
+        const estado = document.getElementById('dupEstado').value;
+        const pagado = estado === 'PAGADO' ? total : Math.min(total, Number(document.getElementById('dupCantPagada').value || 0));
+        const nueva = {
+          id_venta: String(Date.now()).slice(-4),
+          fecha: new Date().toISOString().slice(0, 19).replace('T', ' '),
+          vendedor: state.vendedor,
+          cliente: document.getElementById('dupCliente').value,
+          total, pagado, balance: Math.max(0, +(total - pagado).toFixed(2)),
+          impuestos: 0, estado_pago: total - pagado <= 0.009 ? 'PAGADO' : 'ADEUDADO',
+          metodo_pago: document.getElementById('dupMetodo').value,
+          referencia: document.getElementById('dupRef').value,
+          nota: document.getElementById('dupNota').value,
+          items: window._dupItems, pagos: []
+        };
+        state.ventas.unshift(nueva);
+        closeModal();
+        renderAll();
+        await apiPost({ action: 'create_venta', venta: nueva });
+      };
+    }
+
+    function openEditar(id) {
+      const v = state.ventas.find(x => x.id_venta === id);
+      if (!v) return;
+      openModal(`Editar venta #${v.id_venta}`, `
+        <div class="filters">
+          <div><label>Cliente</label><input type="text" id="edCli" value="${v.cliente}" /></div>
+          <div><label>Método</label><input type="text" id="edMet" value="${v.metodo_pago}" /></div>
+          <div><label>Nota</label><input type="text" id="edNota" value="${v.nota || ''}" /></div>
+        </div>
+        <button class="btn btn-primary" onclick="confirmEditar('${id}')">Guardar cambios</button>
+      `);
+    }
+
+    async function confirmEditar(id) {
+      const v = state.ventas.find(x => x.id_venta === id);
+      if (!v) return;
+      v.cliente = document.getElementById('edCli').value;
+      v.metodo_pago = document.getElementById('edMet').value;
+      v.nota = document.getElementById('edNota').value;
+      closeModal();
+      renderAll();
+      await apiPost({ action: 'update_venta', venta: v });
+    }
+
+    async function borrarVenta(id) {
+      state.ventas = state.ventas.filter(x => x.id_venta !== id);
+      renderAll();
+      await apiPost({ action: 'delete_venta', id_venta: id });
+    }
+
+    // Caja
+    function renderCaja() {
+      const q = (document.getElementById('cajaSearch').value || '').toLowerCase();
+      const prods = state.productos.filter(p => (p.nombre || '').toLowerCase().includes(q) || (p.codigo_barras || '').toLowerCase().includes(q));
+      document.getElementById('cajaProducts').innerHTML = prods.slice(0, 24).map(p => `
+        <div class="prod-card" onclick="addCart('${p.codigo_barras}')">
+          ${p.url_foto ? `<img src="${p.url_foto}" loading="lazy" />` : ''}
+          <div style="font-weight:700; font-size:13px;">${p.nombre}</div>
+          <div style="color:var(--brand); font-weight:700;">${RD(p.precio)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('cajaCliente').innerHTML = state.clientes.map(c => `<option>${c.nombre}</option>`).join('');
+
+      let total = 0;
+      document.getElementById('cajaCartBody').innerHTML = state.cart.map((it, i) => {
+        total += it.subtotal;
+        return `<tr><td>${it.producto}</td><td>${it.cantidad}</td><td>${RD(it.subtotal)}</td><td><button class="btn" onclick="state.cart.splice(${i},1);renderCaja()">✕</button></td></tr>`;
+      }).join('');
+      document.getElementById('cajaTotal').textContent = RD(total);
+      document.getElementById('cajaPagado').value = total.toFixed(2);
+    }
+
+    function addCart(code) {
+      const p = state.productos.find(x => x.codigo_barras === code);
+      if (!p) return;
+      const ex = state.cart.find(x => x.codigo === code);
+      if (ex) { ex.cantidad++; ex.subtotal = ex.cantidad * ex.precio_unitario; }
+      else state.cart.push({ codigo: code, producto: p.nombre, precio_unitario: Number(p.precio || 0), cantidad: 1, descuento: 0, subtotal: Number(p.precio || 0) });
+      renderCaja();
+    }
+
+    document.getElementById('btnCobrarCaja').onclick = async () => {
+      if (!state.cart.length) return;
+      const total = state.cart.reduce((a, b) => a + b.subtotal, 0);
+      const pagado = Math.min(total, Math.max(0, Number(document.getElementById('cajaPagado').value || 0)));
+      const nueva = {
+        id_venta: String(Date.now()).slice(-4),
+        fecha: new Date().toISOString().slice(0, 19).replace('T', ' '),
+        vendedor: state.vendedor,
+        cliente: document.getElementById('cajaCliente').value,
+        total, pagado, balance: Math.max(0, +(total - pagado).toFixed(2)),
+        impuestos: 0, estado_pago: total - pagado <= 0.009 ? 'PAGADO' : 'ADEUDADO',
+        metodo_pago: document.getElementById('cajaMetodo').value,
+        referencia: '', nota: '', items: [...state.cart], pagos: []
+      };
+      state.cart = [];
+      state.ventas.unshift(nueva);
+      renderAll();
+      await apiPost({ action: 'create_venta', venta: nueva });
+    };
+
+    function renderAll() {
+      renderVentas();
+      renderResumen();
+      renderProductos();
+      renderCredito();
+      renderHistorial();
+      renderCaja();
+    }
+
+    // Eventos
+    document.querySelectorAll('#mainNav .nav-btn').forEach(b => b.onclick = () => {
+      document.querySelectorAll('#mainNav .nav-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('view-' + b.dataset.view).classList.remove('hidden');
+    });
+
+    document.querySelectorAll('#ventasSubtabs .subtab').forEach(b => b.onclick = () => {
+      document.querySelectorAll('#ventasSubtabs .subtab').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      ['ventas', 'resumen', 'productos', 'credito'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
+    });
+
+    document.querySelectorAll('#fEstadoSeg button').forEach(b => b.onclick = () => {
+      document.querySelectorAll('#fEstadoSeg button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      state.estadoFilter = b.dataset.val;
+      renderVentas();
+    });
+
+    document.getElementById('fFecha').onchange = e => {
+      document.getElementById('rangoFechas').classList.toggle('hidden', e.target.value !== 'RANGO');
+      renderVentas();
+    };
+    ['fCliente', 'fMetodo', 'fDesde', 'fHasta', 'globalSearch'].forEach(id => document.getElementById(id).oninput = renderVentas);
+    document.getElementById('btnGenerarReporte').onclick = () => { renderVentas(); apiGetAll(); };
+    document.getElementById('btnRefreshCatalog').onclick = apiGetAll;
+    document.getElementById('cajaSearch').oninput = renderCaja;
+
+    document.getElementById('btnPrintMenu').onclick = e => {
+      e.stopPropagation();
+      document.getElementById('printMenu').classList.toggle('open');
+    };
+    document.querySelectorAll('#printMenu button').forEach(b => b.onclick = () => {
+      const exp = b.dataset.exp;
+      if (exp === 'print' || exp === 'pdf') window.print();
+      if (exp === 'copy') {
+        const txt = Array.from(document.querySelectorAll('#ventasTable tr')).map(r => Array.from(r.children).map(c => c.innerText).join('\t')).join('\n');
+        navigator.clipboard?.writeText(txt);
+        toast('Tabla copiada');
+      }
+      if (exp === 'excel') {
+        const csv = Array.from(document.querySelectorAll('#ventasTable tr')).map(r => Array.from(r.children).map(c => `"${c.innerText.replace(/"/g,'""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'bora-ventas.csv';
+        a.click();
+      }
+    });
+
+    document.addEventListener('change', e => {
+      if (e.target.classList.contains('chk-venta')) {
+        const id = e.target.dataset.id;
+        e.target.checked ? state.selectedVentas.add(id) : state.selectedVentas.delete(id);
+      }
+      if (e.target.classList.contains('chk-cred')) {
+        const id = e.target.dataset.id;
+        e.target.checked ? state.selectedCred.add(id) : state.selectedCred.delete(id);
+        renderCredito();
+      }
+    });
+
+    document.getElementById('btnPagoMultipleVentas').onclick = () => openPagoMultiple([...state.selectedVentas]);
+    document.getElementById('btnPagoMultipleCredito').onclick = () => openPagoMultiple([...state.selectedCred]);
+    document.getElementById('btnMasDetalle').onclick = () => openPieDetail('mes');
+
+    document.getElementById('btnProdBuscar').onclick = () => { state.prodQuery = document.getElementById('prodSearch').value; renderProductos(); };
+    document.getElementById('btnProdLimpiar').onclick = () => { document.getElementById('prodSearch').value = ''; state.prodQuery = ''; renderProductos(); };
+    document.getElementById('btnCredBuscar').onclick = () => { state.credQuery = document.getElementById('credSearch').value; renderCredito(); };
+    document.getElementById('btnCredLimpiar').onclick = () => { document.getElementById('credSearch').value = ''; state.credQuery = ''; renderCredito(); };
+
+    document.getElementById('btnSaveCfg').onclick = async () => {
+      state.execUrl = document.getElementById('cfgExecUrl').value.trim();
+      state.vendedor = document.getElementById('cfgVendedor').value.trim() || 'bora caja';
+      saveStorage();
+      updateSyncPill();
+      await apiGetAll();
+    };
+    document.getElementById('btnSeedDemo').onclick = () => {
+      state.ventas = JSON.parse(JSON.stringify(demoVentas));
+      saveStorage();
+      renderAll();
+      toast('Datos de prueba cargados');
+    };
+
+    loadStorage();
+    renderAll();
+    if (state.execUrl) apiGetAll();
   </script>
 </body>
 </html>
