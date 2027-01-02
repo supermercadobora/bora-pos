@@ -130,6 +130,97 @@
       }
     }
   </style>
+  <style id="bora-skin-fix">
+  :root {
+    --bora-bg: #eef2ef;
+    --bora-surface: #ffffff;
+    --bora-ink: #0f1f17;
+    --bora-muted: #5a6b62;
+    --bora-green: #143827;
+    --bora-green-2: #1f5139;
+    --bora-cream: #f4f1ea;
+    --bora-wine: #6d283a;
+    --bora-line: #dce3de;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif !important;
+    background: radial-gradient(circle at top left, #f7f9f7 0%, var(--bora-bg) 60%, #e5ece7 100%) !important;
+    color: var(--bora-ink) !important;
+  }
+
+  header {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border-bottom: 1px solid var(--bora-line) !important;
+    backdrop-filter: blur(8px);
+  }
+
+  .surface-card,
+  #tab-inicio button,
+  #tab-ventas .bg-white,
+  #tab-ventas .rounded-2xl,
+  #tab-ventas .rounded-3xl {
+    background: var(--bora-surface) !important;
+    border: 1px solid var(--bora-line) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 10px 26px -20px rgba(15, 31, 23, 0.25), 0 1px 2px rgba(15, 31, 23, 0.05) !important;
+  }
+
+  #tab-inicio .grid {
+    gap: 14px !important;
+  }
+
+  #tab-inicio button {
+    padding: 18px 20px !important;
+    transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease !important;
+  }
+
+  #tab-inicio button:hover {
+    transform: translateY(-2px) !important;
+    border-color: var(--bora-green) !important;
+    box-shadow: 0 16px 30px -20px rgba(20, 56, 39, 0.35) !important;
+  }
+
+  .v-subtab.active,
+  .v-status-pill.active,
+  button[onclick*="renderVentasAll"] {
+    background: linear-gradient(135deg, var(--bora-green), var(--bora-green-2)) !important;
+    color: var(--bora-cream) !important;
+    border-color: var(--bora-green) !important;
+  }
+
+  #tab-ventas thead th {
+    background: var(--bora-cream) !important;
+    color: var(--bora-green) !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--bora-line) !important;
+  }
+
+  #tab-ventas tbody tr:hover {
+    background: #f6f9f7 !important;
+  }
+
+  #tab-ventas tfoot td {
+    background: #f4f7f5 !important;
+    border-top: 2px solid rgba(20, 56, 39, 0.22) !important;
+  }
+
+  .modal-panel,
+  [id$="-modal"] > div {
+    border-radius: 24px !important;
+    border: 1px solid var(--bora-line) !important;
+    box-shadow: 0 28px 65px -20px rgba(11, 29, 20, 0.42) !important;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none !important;
+    border-color: var(--bora-green-2) !important;
+    box-shadow: 0 0 0 3px rgba(31, 81, 57, 0.14) !important;
+  }
+</style>
 </head>
 <body class="min-h-screen flex flex-col text-[#0f1f17]">
 
