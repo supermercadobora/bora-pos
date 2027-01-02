@@ -6,10 +6,10 @@
   <title>Bora</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
     :root {
-      --bg-app: #f3f5f3;
+      --bg-app: #eef2ef;
       --bg-card: #ffffff;
       --text-main: #0f1f17;
       --text-muted: #5a6b62;
@@ -18,19 +18,42 @@
       --bora-cream: #f4f1ea;
       --bora-plum: #6d283a;
       --border: #dce3de;
+      --shadow-card: 0 10px 28px -18px rgba(15, 31, 23, 0.22), 0 1px 3px rgba(15, 31, 23, 0.05);
+      --shadow-modal: 0 28px 65px -20px rgba(11, 29, 20, 0.42);
     }
 
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg-app);
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top left, #f7f9f7 0%, var(--bg-app) 55%, #e6ece8 100%);
       color: var(--text-main);
       margin: 0;
       padding: 0;
+      -webkit-font-smoothing: antialiased;
     }
 
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-thumb { background: #b8c7be; border-radius: 9999px; }
     ::-webkit-scrollbar-track { background: transparent; }
+
+    .surface-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .modal-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      box-shadow: var(--shadow-modal);
+      animation: modalRise 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes modalRise {
+      from { transform: translateY(10px) scale(0.985); opacity: 0; }
+      to   { transform: translateY(0) scale(1); opacity: 1; }
+    }
 
     .pos-layout {
       display: grid;
@@ -41,8 +64,8 @@
 
     .ticket-panel {
       position: sticky;
-      top: 56px;
-      height: calc(100vh - 76px);
+      top: 58px;
+      height: calc(100vh - 78px);
       min-height: 520px;
       max-height: 760px;
       overflow: hidden;
@@ -73,6 +96,7 @@
     .v-subtab.active {
       background: #143827;
       color: #f4f1ea;
+      box-shadow: 0 6px 16px -8px rgba(20, 56, 39, 0.55);
     }
     .v-status-pill.active {
       background: #143827;
@@ -112,9 +136,9 @@
   <div id="toast-container" class="fixed bottom-5 right-5 z-[10000] flex flex-col gap-2 max-w-sm"></div>
 
   <!-- ZOOM AL ESCANEAR / SELECCIONAR -->
-  <div id="scanZoomOverlay" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,31,23,0.78); backdrop-filter:blur(4px); align-items:center; justify-content:center;">
-    <div style="background:#fff; border-radius:20px; padding:20px; text-align:center; max-width:340px; width:90%; box-shadow:0 20px 50px rgba(0,0,0,0.4); animation:scanPop 0.18s ease-out;">
-      <img id="scanZoomImg" src="" alt="" style="width:240px; height:240px; object-fit:contain; background:#fff; border-radius:14px; margin:0 auto 10px; display:block;" />
+  <div id="scanZoomOverlay" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,31,23,0.72); backdrop-filter:blur(6px); align-items:center; justify-content:center;">
+    <div style="background:#fff; border-radius:24px; padding:22px; text-align:center; max-width:340px; width:90%; box-shadow:0 24px 55px rgba(0,0,0,0.35); animation:scanPop 0.18s ease-out;">
+      <img id="scanZoomImg" src="" alt="" style="width:240px; height:240px; object-fit:contain; background:#fff; border-radius:16px; margin:0 auto 10px; display:block;" />
       <div id="scanZoomNombre" style="font-size:18px; font-weight:700; color:#0f1f17;"></div>
       <div id="scanZoomPrecio" style="font-size:22px; font-weight:800; color:#143827; margin-top:4px;"></div>
     </div>
@@ -122,7 +146,7 @@
 
   <!-- LOGIN POR PIN -->
   <div id="login-screen" class="min-h-screen flex items-center justify-center p-4" style="background:linear-gradient(135deg,#0b1d14 0%,#143827 55%,#1f5139 100%);">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-7 border border-[#dce3de]">
+    <div class="w-full max-w-md modal-panel p-7">
       <div class="flex flex-col items-center justify-center mb-6">
         <img id="login-logo-img"
           src="https://supermercadobora.github.io/catalogo-bora/logo_b.png"
@@ -130,6 +154,7 @@
           onerror="this.style.display='none'; document.getElementById('login-logo-fallback').classList.remove('hidden');"
           class="w-16 h-16 rounded-2xl object-cover border border-[#143827]/20 shadow-md" />
         <div id="login-logo-fallback" class="hidden w-16 h-16 rounded-2xl bg-[#143827] text-[#f4f1ea] flex items-center justify-center font-extrabold text-3xl shadow-md">b</div>
+        <span class="mt-2.5 text-lg font-extrabold tracking-tight text-[#143827]">Bora</span>
       </div>
 
       <label class="block text-xs font-semibold text-[#5a6b62] uppercase tracking-wider mb-1">Usuario</label>
@@ -141,18 +166,18 @@
         class="w-full rounded-xl border border-[#cbd5cf] px-4 py-3 text-center text-2xl tracking-[0.5em] font-bold mb-4 focus:outline-none focus:ring-2 focus:ring-[#1f5139]" />
 
       <div class="grid grid-cols-3 gap-2 mb-4">
-        <button type="button" data-pin="1" class="pin-key py-3 rounded-xl bg-[#f3f5f3] hover:bg-[#e3eae5] font-bold text-lg">1</button>
-        <button type="button" data-pin="2" class="pin-key py-3 rounded-xl bg-[#f3f5f3] hover:bg-[#e3eae5] font-bold text-lg">2</button>
-        <button type="button" data-pin="3" class="pin-key py-3 rounded-xl bg-[#f3f5f3] hover:bg-[#e3eae5] font-bold text-lg">3</button>
-        <button type="button" data-pin="4" class="pin-key py-3 rounded-xl bg-[#f3f5f3] hover:bg-[#e3eae5] font-bold text-lg">4</button>
-        <button type="button" data-pin="5" class="pin-key py-3 rounded-xl bg-[#f3f5f3] hover:bg-[#e3eae5] font-bold text-lg">5</button>
-        <button type="button" data-pin="6" class="pin-key py-3 rounded-xl bg-[#f3f5f3] hover:bg-[#e3eae5] font-bold text-lg">6</button>
-        <button type="button" data-pin="7" class="pin-key py-3 rounded-xl bg-[#f3f5f3] hover:bg-[#e3eae5] font-bold text-lg">7</button>
-        <button type="button" data-pin="8" class="pin-key py-3 rounded-xl bg-[#f3f5f3] hover:bg-[#e3eae5] font-bold text-lg">8</button>
-        <button type="button" data-pin="9" class="pin-key py-3 rounded-xl bg-[#f3f5f3] hover:bg-[#e3eae5] font-bold text-lg">9</button>
-        <button type="button" id="pin-clear" class="py-3 rounded-xl bg-[#6d283a]/10 text-[#6d283a] hover:bg-[#6d283a]/20 font-bold text-sm">Borrar</button>
-        <button type="button" data-pin="0" class="pin-key py-3 rounded-xl bg-[#f3f5f3] hover:bg-[#e3eae5] font-bold text-lg">0</button>
-        <button type="button" id="pin-enter" class="py-3 rounded-xl bg-[#143827] text-[#f4f1ea] hover:bg-[#1f5139] font-bold text-sm">Entrar</button>
+        <button type="button" data-pin="1" class="pin-key py-3 rounded-xl bg-[#f4f1ea]/80 hover:bg-[#e7e2d6] font-bold text-lg transition">1</button>
+        <button type="button" data-pin="2" class="pin-key py-3 rounded-xl bg-[#f4f1ea]/80 hover:bg-[#e7e2d6] font-bold text-lg transition">2</button>
+        <button type="button" data-pin="3" class="pin-key py-3 rounded-xl bg-[#f4f1ea]/80 hover:bg-[#e7e2d6] font-bold text-lg transition">3</button>
+        <button type="button" data-pin="4" class="pin-key py-3 rounded-xl bg-[#f4f1ea]/80 hover:bg-[#e7e2d6] font-bold text-lg transition">4</button>
+        <button type="button" data-pin="5" class="pin-key py-3 rounded-xl bg-[#f4f1ea]/80 hover:bg-[#e7e2d6] font-bold text-lg transition">5</button>
+        <button type="button" data-pin="6" class="pin-key py-3 rounded-xl bg-[#f4f1ea]/80 hover:bg-[#e7e2d6] font-bold text-lg transition">6</button>
+        <button type="button" data-pin="7" class="pin-key py-3 rounded-xl bg-[#f4f1ea]/80 hover:bg-[#e7e2d6] font-bold text-lg transition">7</button>
+        <button type="button" data-pin="8" class="pin-key py-3 rounded-xl bg-[#f4f1ea]/80 hover:bg-[#e7e2d6] font-bold text-lg transition">8</button>
+        <button type="button" data-pin="9" class="pin-key py-3 rounded-xl bg-[#f4f1ea]/80 hover:bg-[#e7e2d6] font-bold text-lg transition">9</button>
+        <button type="button" id="pin-clear" class="py-3 rounded-xl bg-[#6d283a]/10 text-[#6d283a] hover:bg-[#6d283a]/20 font-bold text-sm transition">Borrar</button>
+        <button type="button" data-pin="0" class="pin-key py-3 rounded-xl bg-[#f4f1ea]/80 hover:bg-[#e7e2d6] font-bold text-lg transition">0</button>
+        <button type="button" id="pin-enter" class="py-3 rounded-xl bg-[#143827] text-[#f4f1ea] hover:bg-[#1f5139] font-bold text-sm transition shadow-sm">Entrar</button>
       </div>
 
       <p id="login-error" class="text-xs text-[#6d283a] font-medium text-center min-h-[18px]"></p>
@@ -161,9 +186,9 @@
 
   <!-- APP PRINCIPAL -->
   <div id="app-shell" class="hidden min-h-screen flex flex-col">
-    <header class="sticky top-0 z-30 bg-white border-b border-[#dce3de] px-3 py-1.5 flex items-center justify-between gap-2">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#dce3de] px-3.5 py-2 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <button id="btn-go-home" type="button" class="flex items-center gap-2 px-1.5 py-1 rounded-xl hover:bg-[#f3f5f3] transition" title="Volver al Inicio">
+        <button id="btn-go-home" type="button" class="flex items-center gap-2 px-2 py-1 rounded-xl hover:bg-[#f4f1ea] transition" title="Volver al Inicio">
           <img id="header-logo-img"
             src="https://supermercadobora.github.io/catalogo-bora/logo_b.png"
             alt="b"
@@ -172,21 +197,21 @@
           <span id="header-logo-fallback" class="hidden w-7 h-7 rounded-lg bg-[#143827] text-[#f4f1ea] flex items-center justify-center font-extrabold text-sm">b</span>
           <span class="font-extrabold text-sm text-[#143827] hidden sm:inline">Bora</span>
         </button>
-        <span id="role-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#143827]/10 text-[#143827] whitespace-nowrap">ADMIN</span>
+        <span id="role-badge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#143827]/10 text-[#143827] whitespace-nowrap">ADMIN</span>
         <span id="user-subtitle" class="text-[11px] text-[#5a6b62] truncate hidden sm:inline">Usuario: justen • Caja: Cerrada</span>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btn-nav-inicio" type="button" class="hidden text-xs font-bold px-2.5 py-1 rounded-lg bg-[#f4f1ea] text-[#143827] hover:bg-[#e7e2d6]">← Inicio</button>
-        <button id="btn-header-close-shift" type="button" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#6d283a] text-white hover:bg-[#531d2c]">Cerrar Caja</button>
-        <span id="net-status" class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-full bg-emerald-100 text-emerald-800">
+        <button id="btn-nav-inicio" type="button" class="hidden text-xs font-bold px-3 py-1.5 rounded-xl bg-[#f4f1ea] text-[#143827] hover:bg-[#e7e2d6] transition">← Inicio</button>
+        <button id="btn-header-close-shift" type="button" class="hidden text-[11px] font-bold px-3 py-1.5 rounded-xl bg-[#6d283a] text-white hover:bg-[#531d2c] transition">Cerrar Caja</button>
+        <span id="net-status" class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Online
         </span>
-        <button id="btn-sync" type="button" class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#143827] text-[#f4f1ea] hover:bg-[#1f5139] transition">
+        <button id="btn-sync" type="button" class="inline-flex items-center gap-1 text-[11px] font-bold px-3 py-1.5 rounded-xl bg-[#143827] text-[#f4f1ea] hover:bg-[#1f5139] transition">
           <span>Sync</span>
           <span id="queue-count" class="px-1.5 py-0.2 rounded-full bg-amber-300 text-[#0f1f17] text-[10px]">0</span>
         </button>
-        <button id="btn-logout" type="button" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-[#cbd5cf] text-[#0f1f17] hover:bg-[#f3f5f3]">Salir</button>
+        <button id="btn-logout" type="button" class="text-[11px] font-semibold px-3 py-1.5 rounded-xl border border-[#cbd5cf] text-[#0f1f17] hover:bg-[#f4f1ea] transition">Salir</button>
       </div>
     </header>
 
@@ -195,42 +220,42 @@
       <!-- 0. PANTALLA DE INICIO -->
       <section id="tab-inicio" class="tab-panel max-w-4xl mx-auto py-4 sm:py-8">
         <div class="text-center mb-6">
-          <h2 class="text-2xl font-extrabold text-[#143827]">Bora — Menú Principal</h2>
+          <h2 class="text-2xl font-extrabold text-[#143827] tracking-tight">Bora</h2>
           <p class="text-xs text-[#5a6b62] mt-1">Selecciona un módulo para comenzar</p>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
-          <button type="button" onclick="switchTab('caja')" class="bg-white border border-[#dce3de] hover:border-[#143827] hover:shadow-md rounded-2xl p-5 text-left transition flex flex-col gap-2">
-            <span class="text-2xl">🛒</span>
+          <button type="button" onclick="switchTab('caja')" class="surface-card hover:border-[#143827] hover:-translate-y-0.5 hover:shadow-lg rounded-3xl p-5 text-left transition flex flex-col gap-2">
+            <span class="w-10 h-10 rounded-2xl bg-[#f4f1ea] text-[#143827] flex items-center justify-center text-xl">🛒</span>
             <span class="font-extrabold text-sm sm:text-base text-[#0f1f17]">Caja / POS</span>
             <span class="text-[11px] text-[#5a6b62]">Facturación y cobros</span>
           </button>
-          <button type="button" onclick="switchTab('ventas')" class="bg-white border border-[#143827]/30 hover:border-[#143827] hover:shadow-md rounded-2xl p-5 text-left transition flex flex-col gap-2">
-            <span class="text-2xl">📊</span>
+          <button type="button" onclick="switchTab('ventas')" class="surface-card border-[#143827]/30 hover:border-[#143827] hover:-translate-y-0.5 hover:shadow-lg rounded-3xl p-5 text-left transition flex flex-col gap-2">
+            <span class="w-10 h-10 rounded-2xl bg-[#143827]/10 text-[#143827] flex items-center justify-center text-xl">📊</span>
             <span class="font-extrabold text-sm sm:text-base text-[#143827]">Ventas</span>
             <span class="text-[11px] text-[#5a6b62]">Reportes, resúmenes y créditos</span>
           </button>
-          <button type="button" onclick="switchTab('clientes')" class="bg-white border border-[#dce3de] hover:border-[#143827] hover:shadow-md rounded-2xl p-5 text-left transition flex flex-col gap-2">
-            <span class="text-2xl">👥</span>
+          <button type="button" onclick="switchTab('clientes')" class="surface-card hover:border-[#143827] hover:-translate-y-0.5 hover:shadow-lg rounded-3xl p-5 text-left transition flex flex-col gap-2">
+            <span class="w-10 h-10 rounded-2xl bg-[#f4f1ea] text-[#143827] flex items-center justify-center text-xl">👥</span>
             <span class="font-extrabold text-sm sm:text-base text-[#0f1f17]">Clientes y Créditos</span>
             <span class="text-[11px] text-[#5a6b62]">Cartera y abonos</span>
           </button>
-          <button type="button" data-admin-only="true" onclick="switchTab('compras')" class="bg-white border border-[#dce3de] hover:border-[#143827] hover:shadow-md rounded-2xl p-5 text-left transition flex flex-col gap-2">
-            <span class="text-2xl">📦</span>
+          <button type="button" data-admin-only="true" onclick="switchTab('compras')" class="surface-card hover:border-[#143827] hover:-translate-y-0.5 hover:shadow-lg rounded-3xl p-5 text-left transition flex flex-col gap-2">
+            <span class="w-10 h-10 rounded-2xl bg-[#f4f1ea] text-[#143827] flex items-center justify-center text-xl">📦</span>
             <span class="font-extrabold text-sm sm:text-base text-[#0f1f17]">Compras</span>
             <span class="text-[11px] text-[#5a6b62]">Entrada de mercancía</span>
           </button>
-          <button type="button" data-admin-only="true" onclick="switchTab('ajustes')" class="bg-white border border-[#dce3de] hover:border-[#143827] hover:shadow-md rounded-2xl p-5 text-left transition flex flex-col gap-2">
-            <span class="text-2xl">📋</span>
+          <button type="button" data-admin-only="true" onclick="switchTab('ajustes')" class="surface-card hover:border-[#143827] hover:-translate-y-0.5 hover:shadow-lg rounded-3xl p-5 text-left transition flex flex-col gap-2">
+            <span class="w-10 h-10 rounded-2xl bg-[#f4f1ea] text-[#143827] flex items-center justify-center text-xl">📋</span>
             <span class="font-extrabold text-sm sm:text-base text-[#0f1f17]">Ajustes</span>
             <span class="text-[11px] text-[#5a6b62]">Conteo físico y mermas</span>
           </button>
-          <button type="button" onclick="switchTab('cierre')" class="bg-white border border-[#dce3de] hover:border-[#143827] hover:shadow-md rounded-2xl p-5 text-left transition flex flex-col gap-2">
-            <span class="text-2xl">🧾</span>
+          <button type="button" onclick="switchTab('cierre')" class="surface-card hover:border-[#143827] hover:-translate-y-0.5 hover:shadow-lg rounded-3xl p-5 text-left transition flex flex-col gap-2">
+            <span class="w-10 h-10 rounded-2xl bg-[#f4f1ea] text-[#143827] flex items-center justify-center text-xl">🧾</span>
             <span class="font-extrabold text-sm sm:text-base text-[#0f1f17]">Historial de Caja</span>
             <span class="text-[11px] text-[#5a6b62]">Cajas abiertas y cierres</span>
           </button>
-          <button type="button" onclick="switchTab('config')" class="bg-white border border-[#dce3de] hover:border-[#143827] hover:shadow-md rounded-2xl p-5 text-left transition flex flex-col gap-2">
-            <span class="text-2xl">⚙️</span>
+          <button type="button" onclick="switchTab('config')" class="surface-card hover:border-[#143827] hover:-translate-y-0.5 hover:shadow-lg rounded-3xl p-5 text-left transition flex flex-col gap-2">
+            <span class="w-10 h-10 rounded-2xl bg-[#f4f1ea] text-[#143827] flex items-center justify-center text-xl">⚙️</span>
             <span class="font-extrabold text-sm sm:text-base text-[#0f1f17]">Configuración</span>
             <span class="text-[11px] text-[#5a6b62]">URL /exec e impresora</span>
           </button>
@@ -239,7 +264,7 @@
 
       <!-- 1. CAJA / POS -->
       <section id="tab-caja" class="tab-panel hidden pos-layout">
-        <div class="bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm flex flex-col h-[calc(100vh-76px)] min-h-[520px] max-h-[760px]">
+        <div class="surface-card p-4 flex flex-col h-[calc(100vh-78px)] min-h-[520px] max-h-[760px]">
           <div class="flex flex-col sm:flex-row gap-2.5 mb-3 shrink-0">
             <div class="relative flex-1">
               <input id="barcode-input" type="text" autocomplete="off"
@@ -247,9 +272,9 @@
                 class="w-full rounded-xl border border-[#cbd5cf] pl-3.5 pr-20 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1f5139]" />
               <button id="btn-clear-search" type="button" class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#5a6b62] hover:text-[#0f1f17] px-2 py-1">Limpiar</button>
             </div>
-            <button id="btn-venta-rapida" type="button" class="px-3.5 py-2.5 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] text-xs font-bold whitespace-nowrap">+ Venta Rápida</button>
-            <button id="btn-hold-sale" type="button" class="px-3.5 py-2.5 rounded-xl bg-[#f4f1ea] hover:bg-[#e7e2d6] text-xs font-bold text-[#143827] whitespace-nowrap">Guardar Ticket</button>
-            <button id="btn-open-held" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#143827]/25 bg-white hover:bg-[#f4f1ea] text-xs font-bold text-[#143827] whitespace-nowrap">
+            <button id="btn-venta-rapida" type="button" class="px-3.5 py-2.5 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] text-xs font-bold whitespace-nowrap transition">+ Venta Rápida</button>
+            <button id="btn-hold-sale" type="button" class="px-3.5 py-2.5 rounded-xl bg-[#f4f1ea] hover:bg-[#e7e2d6] text-xs font-bold text-[#143827] whitespace-nowrap transition">Guardar Ticket</button>
+            <button id="btn-open-held" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#143827]/25 bg-white hover:bg-[#f4f1ea] text-xs font-bold text-[#143827] whitespace-nowrap transition">
               <span>Ventas guardadas</span>
               <span id="held-count" class="px-1.5 py-0.5 rounded-full bg-[#143827] text-[#f4f1ea] text-[10px]">0</span>
             </button>
@@ -259,7 +284,7 @@
           <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 flex-1 overflow-y-auto pr-1"></div>
         </div>
 
-        <div class="ticket-panel bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm flex flex-col gap-3">
+        <div class="ticket-panel surface-card p-4 flex flex-col gap-3">
           <div class="flex items-center gap-1.5 shrink-0">
             <input id="client-search-input" type="text" autocomplete="off" list="clients-datalist"
               placeholder="Buscar cliente por nombre o teléfono..."
@@ -271,7 +296,7 @@
             </select>
           </div>
 
-          <div id="cart-items" class="divide-y divide-[#edf1ee] flex-1 min-h-0 overflow-y-auto border border-[#edf1ee] rounded-xl px-2.5 bg-[#f9faf9]">
+          <div id="cart-items" class="divide-y divide-[#edf1ee] flex-1 min-h-0 overflow-y-auto border border-[#edf1ee] rounded-2xl px-2.5 bg-[#f9faf9]">
             <p class="text-xs text-[#5a6b62] text-center py-8">Escanea o selecciona un producto para iniciar.</p>
           </div>
 
@@ -280,14 +305,14 @@
 
           <div class="space-y-2 shrink-0">
             <div class="grid grid-cols-3 gap-1.5">
-              <button id="btn-preview-ticket" type="button" class="py-2 rounded-xl border border-[#cbd5cf] bg-white hover:bg-[#f3f5f3] font-bold text-[11px] text-[#0f1f17] truncate">Vista Ticket</button>
-              <button id="btn-open-discount" type="button" class="py-2 rounded-xl border border-[#143827]/30 bg-[#f4f1ea] hover:bg-[#e7e2d6] font-bold text-[11px] text-[#143827] truncate">Descuento</button>
-              <button id="btn-open-shipping" type="button" class="py-2 rounded-xl border border-[#143827]/30 bg-[#f4f1ea] hover:bg-[#e7e2d6] font-bold text-[11px] text-[#143827] truncate">Envío</button>
+              <button id="btn-preview-ticket" type="button" class="py-2 rounded-xl border border-[#cbd5cf] bg-white hover:bg-[#f4f1ea] font-bold text-[11px] text-[#0f1f17] truncate transition">Vista Ticket</button>
+              <button id="btn-open-discount" type="button" class="py-2 rounded-xl border border-[#143827]/30 bg-[#f4f1ea] hover:bg-[#e7e2d6] font-bold text-[11px] text-[#143827] truncate transition">Descuento</button>
+              <button id="btn-open-shipping" type="button" class="py-2 rounded-xl border border-[#143827]/30 bg-[#f4f1ea] hover:bg-[#e7e2d6] font-bold text-[11px] text-[#143827] truncate transition">Envío</button>
             </div>
-            <button id="btn-checkout" type="button" class="w-full py-3 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-extrabold text-sm shadow-md">Cobrar Venta</button>
+            <button id="btn-checkout" type="button" class="w-full py-3 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-extrabold text-sm shadow-md transition">Cobrar Venta</button>
           </div>
 
-          <div class="bg-[#143827] text-[#f4f1ea] rounded-2xl p-3.5 shrink-0">
+          <div class="bg-[#143827] text-[#f4f1ea] rounded-2xl p-3.5 shrink-0 shadow-inner">
             <div id="discount-summary-row" class="hidden flex justify-between text-amber-300 text-xs mb-1">
               <span id="discount-summary-label">Descuento</span>
               <span id="sum-discount">-RD$ 0.00</span>
@@ -307,19 +332,17 @@
         </div>
       </section>
 
-      <!-- 2. VENTAS Y REPORTES (NUEVO MÓDULO BORA) -->
+      <!-- 2. VENTAS Y REPORTES -->
       <section id="tab-ventas" class="tab-panel hidden space-y-4">
-        <!-- Sub-navegación -->
-        <div class="bg-white rounded-2xl border border-[#dce3de] p-2 shadow-sm flex flex-wrap items-center gap-1.5">
+        <div class="surface-card p-2 flex flex-wrap items-center gap-1.5">
           <button type="button" data-vtab="lista" onclick="switchVentasSubTab('lista')" class="v-subtab active px-3.5 py-2 rounded-xl text-xs font-extrabold transition">Ventas</button>
           <button type="button" data-vtab="resumen" onclick="switchVentasSubTab('resumen')" class="v-subtab px-3.5 py-2 rounded-xl text-xs font-bold text-[#5a6b62] hover:bg-[#f4f1ea] transition">Resumen (Diario / Semanal / Mensual)</button>
           <button type="button" data-vtab="productos" onclick="switchVentasSubTab('productos')" class="v-subtab px-3.5 py-2 rounded-xl text-xs font-bold text-[#5a6b62] hover:bg-[#f4f1ea] transition">Ventas por producto</button>
           <button type="button" data-vtab="credito" onclick="switchVentasSubTab('credito')" class="v-subtab px-3.5 py-2 rounded-xl text-xs font-bold text-[#5a6b62] hover:bg-[#f4f1ea] transition">Ventas a crédito</button>
         </div>
 
-        <!-- KPIs -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm">
+          <div class="surface-card p-4">
             <div class="flex items-center justify-between text-[11px] font-bold uppercase text-[#5a6b62]">
               <span>Total</span>
               <span class="w-7 h-7 rounded-lg bg-[#143827]/10 text-[#143827] flex items-center justify-center">🧾</span>
@@ -327,7 +350,7 @@
             <div id="vkpi-total" class="text-2xl font-extrabold text-[#0f1f17] mt-1">RD$ 0.00</div>
             <div id="vkpi-count" class="text-[11px] text-[#5a6b62] mt-0.5">0 ventas</div>
           </div>
-          <div class="bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm">
+          <div class="surface-card p-4">
             <div class="flex items-center justify-between text-[11px] font-bold uppercase text-[#5a6b62]">
               <span>Pagado</span>
               <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">✓</span>
@@ -335,7 +358,7 @@
             <div id="vkpi-paid" class="text-2xl font-extrabold text-emerald-700 mt-1">RD$ 0.00</div>
             <div id="vkpi-paid-pct" class="text-[11px] text-[#5a6b62] mt-0.5">0% cobrado</div>
           </div>
-          <div class="bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm">
+          <div class="surface-card p-4">
             <div class="flex items-center justify-between text-[11px] font-bold uppercase text-[#5a6b62]">
               <span>Balance (Crédito)</span>
               <span class="w-7 h-7 rounded-lg bg-[#6d283a]/10 text-[#6d283a] flex items-center justify-center">!</span>
@@ -343,7 +366,7 @@
             <div id="vkpi-balance" class="text-2xl font-extrabold text-[#6d283a] mt-1">RD$ 0.00</div>
             <div id="vkpi-balance-pct" class="text-[11px] text-[#5a6b62] mt-0.5">0% pendiente</div>
           </div>
-          <div class="bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm flex flex-col justify-between">
+          <div class="surface-card p-4 flex flex-col justify-between">
             <div class="text-[11px] font-bold uppercase text-[#5a6b62]">Pagado vs Balance</div>
             <div class="w-full h-3 rounded-full overflow-hidden bg-[#edf1ee] flex mt-2">
               <div id="vkpi-bar-paid" class="h-full bg-emerald-600 transition-all" style="width:0%"></div>
@@ -356,9 +379,8 @@
           </div>
         </div>
 
-        <!-- SUB-VISTA: LISTA DE VENTAS -->
         <div id="vsub-lista" class="v-subpanel space-y-3">
-          <div class="bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm space-y-3">
+          <div class="surface-card p-4 space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
               <div class="lg:col-span-3">
                 <label class="block text-[10px] font-extrabold uppercase text-[#5a6b62] mb-1">Cliente</label>
@@ -367,9 +389,9 @@
               <div class="lg:col-span-3">
                 <label class="block text-[10px] font-extrabold uppercase text-[#5a6b62] mb-1">Estado del pago</label>
                 <div class="grid grid-cols-3 gap-1">
-                  <button type="button" data-vstatus="TODAS" onclick="setVentasStatus('TODAS')" class="v-status-pill active py-2 rounded-xl border border-[#cbd5cf] text-[11px] font-bold">Todas</button>
-                  <button type="button" data-vstatus="ADEUDADO" onclick="setVentasStatus('ADEUDADO')" class="v-status-pill py-2 rounded-xl border border-[#cbd5cf] text-[11px] font-bold bg-white">Adeudado</button>
-                  <button type="button" data-vstatus="PAGADO" onclick="setVentasStatus('PAGADO')" class="v-status-pill py-2 rounded-xl border border-[#cbd5cf] text-[11px] font-bold bg-white">Pagado</button>
+                  <button type="button" data-vstatus="TODAS" onclick="setVentasStatus('TODAS')" class="v-status-pill active py-2 rounded-xl border border-[#cbd5cf] text-[11px] font-bold transition">Todas</button>
+                  <button type="button" data-vstatus="ADEUDADO" onclick="setVentasStatus('ADEUDADO')" class="v-status-pill py-2 rounded-xl border border-[#cbd5cf] text-[11px] font-bold bg-white transition">Adeudado</button>
+                  <button type="button" data-vstatus="PAGADO" onclick="setVentasStatus('PAGADO')" class="v-status-pill py-2 rounded-xl border border-[#cbd5cf] text-[11px] font-bold bg-white transition">Pagado</button>
                 </div>
               </div>
               <div class="lg:col-span-2">
@@ -397,10 +419,10 @@
                 </select>
               </div>
               <div class="lg:col-span-2 flex items-center gap-1.5 justify-end">
-                <button type="button" onclick="renderVentasAll()" class="flex-1 px-3 py-2 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] text-xs font-extrabold whitespace-nowrap">Generar reporte</button>
+                <button type="button" onclick="renderVentasAll()" class="flex-1 px-3 py-2 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] text-xs font-extrabold whitespace-nowrap transition">Generar reporte</button>
                 <div class="relative">
-                  <button type="button" id="btn-ventas-printer" onclick="togglePrinterMenu()" class="w-9 h-9 rounded-xl border border-[#cbd5cf] bg-[#f4f1ea] hover:bg-[#e7e2d6] text-[#143827] flex items-center justify-center font-bold" title="Exportar / Imprimir">🖨️</button>
-                  <div id="ventas-printer-menu" class="hidden absolute right-0 mt-1.5 w-44 bg-white rounded-xl border border-[#dce3de] shadow-xl py-1 z-30 text-xs font-semibold">
+                  <button type="button" id="btn-ventas-printer" onclick="togglePrinterMenu()" class="w-9 h-9 rounded-xl border border-[#cbd5cf] bg-[#f4f1ea] hover:bg-[#e7e2d6] text-[#143827] flex items-center justify-center font-bold transition" title="Exportar / Imprimir">🖨️</button>
+                  <div id="ventas-printer-menu" class="hidden absolute right-0 mt-1.5 w-44 modal-panel py-1 z-30 text-xs font-semibold">
                     <button type="button" onclick="copyVentasTable()" class="w-full text-left px-3 py-2 hover:bg-[#f4f1ea]">📋 Copiar tabla</button>
                     <button type="button" onclick="exportVentasCSV()" class="w-full text-left px-3 py-2 hover:bg-[#f4f1ea]">📊 Descargar Excel (CSV)</button>
                     <button type="button" onclick="printVentasReport()" class="w-full text-left px-3 py-2 hover:bg-[#f4f1ea]">📄 PDF / Imprimir</button>
@@ -417,11 +439,11 @@
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#edf1ee]">
               <input id="vf-search" type="text" oninput="renderVentasTable()" placeholder="Buscar factura #, cliente, producto, estado o monto exacto..."
                 class="flex-1 min-w-[240px] rounded-xl border border-[#cbd5cf] px-3.5 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#1f5139]" />
-              <button type="button" id="btn-pay-multi-ventas" onclick="openMultiPayModal('ventas')" class="hidden px-4 py-2 rounded-xl bg-[#6d283a] hover:bg-[#531d2c] text-white text-xs font-extrabold whitespace-nowrap">💳 Pagar múltiples</button>
+              <button type="button" id="btn-pay-multi-ventas" onclick="openMultiPayModal('ventas')" class="hidden px-4 py-2 rounded-xl bg-[#6d283a] hover:bg-[#531d2c] text-white text-xs font-extrabold whitespace-nowrap transition">💳 Pagar múltiples</button>
             </div>
           </div>
 
-          <div id="ventas-table-print-area" class="bg-white rounded-2xl border border-[#dce3de] shadow-sm overflow-hidden">
+          <div id="ventas-table-print-area" class="surface-card overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs">
                 <thead class="bg-[#f4f1ea] text-[#143827] border-b border-[#dce3de] uppercase text-[10px] font-extrabold">
@@ -447,20 +469,18 @@
           </div>
         </div>
 
-        <!-- SUB-VISTA: RESUMEN (GRÁFICOS CIRCULARES INTERACTIVOS) -->
         <div id="vsub-resumen" class="v-subpanel hidden space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="resumen-charts-grid"></div>
         </div>
 
-        <!-- SUB-VISTA: VENTAS POR PRODUCTO -->
         <div id="vsub-productos" class="v-subpanel hidden space-y-3">
-          <div class="bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm flex flex-wrap gap-2 items-center">
+          <div class="surface-card p-4 flex flex-wrap gap-2 items-center">
             <input id="vp-search" type="text" placeholder="Buscar producto específico para ver su rendimiento..." class="flex-1 min-w-[220px] rounded-xl border border-[#cbd5cf] px-3.5 py-2 text-xs font-medium" />
-            <button type="button" onclick="renderVentasProductos()" class="px-4 py-2 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] text-xs font-bold">Buscar</button>
-            <button type="button" onclick="document.getElementById('vp-search').value=''; renderVentasProductos();" class="px-3.5 py-2 rounded-xl border border-[#cbd5cf] bg-[#f4f1ea] text-[#143827] text-xs font-bold">Limpiar</button>
+            <button type="button" onclick="renderVentasProductos()" class="px-4 py-2 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] text-xs font-bold transition">Buscar</button>
+            <button type="button" onclick="document.getElementById('vp-search').value=''; renderVentasProductos();" class="px-3.5 py-2 rounded-xl border border-[#cbd5cf] bg-[#f4f1ea] text-[#143827] text-xs font-bold transition">Limpiar</button>
           </div>
           <div id="vp-summary-card" class="hidden bg-[#f4f1ea] border border-[#143827]/20 rounded-2xl p-4 text-xs"></div>
-          <div class="bg-white rounded-2xl border border-[#dce3de] shadow-sm overflow-x-auto">
+          <div class="surface-card overflow-x-auto">
             <table class="w-full text-left text-xs">
               <thead class="bg-[#f4f1ea] text-[#143827] border-b border-[#dce3de] uppercase text-[10px] font-extrabold">
                 <tr>
@@ -476,17 +496,16 @@
           </div>
         </div>
 
-        <!-- SUB-VISTA: VENTAS A CRÉDITO -->
         <div id="vsub-credito" class="v-subpanel hidden space-y-3">
-          <div class="bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm flex flex-wrap gap-2 items-center justify-between">
+          <div class="surface-card p-4 flex flex-wrap gap-2 items-center justify-between">
             <div class="flex flex-wrap gap-2 items-center flex-1">
               <input id="vc-search" type="text" placeholder="Buscar cliente en específico..." class="flex-1 min-w-[220px] rounded-xl border border-[#cbd5cf] px-3.5 py-2 text-xs font-medium" />
-              <button type="button" onclick="renderVentasCredito()" class="px-4 py-2 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] text-xs font-bold">Buscar</button>
-              <button type="button" onclick="document.getElementById('vc-search').value=''; renderVentasCredito();" class="px-3.5 py-2 rounded-xl border border-[#cbd5cf] bg-[#f4f1ea] text-[#143827] text-xs font-bold">Limpiar</button>
+              <button type="button" onclick="renderVentasCredito()" class="px-4 py-2 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] text-xs font-bold transition">Buscar</button>
+              <button type="button" onclick="document.getElementById('vc-search').value=''; renderVentasCredito();" class="px-3.5 py-2 rounded-xl border border-[#cbd5cf] bg-[#f4f1ea] text-[#143827] text-xs font-bold transition">Limpiar</button>
             </div>
-            <button type="button" id="btn-pay-multi-credito" onclick="openMultiPayModal('credito')" class="hidden px-4 py-2 rounded-xl bg-[#6d283a] hover:bg-[#531d2c] text-white text-xs font-extrabold whitespace-nowrap">💳 Pagar múltiples facturas (0)</button>
+            <button type="button" id="btn-pay-multi-credito" onclick="openMultiPayModal('credito')" class="hidden px-4 py-2 rounded-xl bg-[#6d283a] hover:bg-[#531d2c] text-white text-xs font-extrabold whitespace-nowrap transition">💳 Pagar múltiples facturas (0)</button>
           </div>
-          <div class="bg-white rounded-2xl border border-[#dce3de] shadow-sm overflow-x-auto">
+          <div class="surface-card overflow-x-auto">
             <table class="w-full text-left text-xs">
               <thead class="bg-[#f4f1ea] text-[#143827] border-b border-[#dce3de] uppercase text-[10px] font-extrabold">
                 <tr>
@@ -509,21 +528,21 @@
 
       <!-- CLIENTES Y CRÉDITOS -->
       <section id="tab-clientes" class="tab-panel hidden grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-4 bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm space-y-3">
-          <h2 class="font-extrabold text-base">Crear / Editar Cliente</h2>
+        <div class="lg:col-span-4 surface-card p-5 space-y-3">
+          <h2 class="font-extrabold text-base text-[#143827]">Crear / Editar Cliente</h2>
           <input id="cli-id" type="hidden" />
           <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Nombre completo *</label><input id="cli-nombre" type="text" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm" /></div>
           <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Teléfono</label><input id="cli-telefono" type="text" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm" /></div>
           <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Límite de crédito (RD$)</label><input id="cli-limite" type="number" min="0" step="50" value="2000" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm" /></div>
           <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Notas</label><input id="cli-notas" type="text" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm" /></div>
-          <div class="flex gap-2">
-            <button id="btn-save-client" type="button" class="flex-1 py-2.5 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-bold text-sm">Guardar Cliente</button>
-            <button id="btn-reset-client" type="button" class="px-3 py-2.5 rounded-xl border border-[#cbd5cf] text-xs font-semibold">Limpiar</button>
+          <div class="flex gap-2 pt-1">
+            <button id="btn-save-client" type="button" class="flex-1 py-2.5 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-bold text-sm transition">Guardar Cliente</button>
+            <button id="btn-reset-client" type="button" class="px-3 py-2.5 rounded-xl border border-[#cbd5cf] bg-[#f4f1ea] text-xs font-semibold">Limpiar</button>
           </div>
         </div>
-        <div class="lg:col-span-8 bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm">
+        <div class="lg:col-span-8 surface-card p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h2 class="font-extrabold text-base">Cartera de Clientes y Último Abono</h2>
+            <h2 class="font-extrabold text-base text-[#143827]">Cartera de Clientes y Último Abono</h2>
             <input id="cli-search" type="text" placeholder="Buscar cliente..." class="rounded-xl border border-[#cbd5cf] px-3 py-1.5 text-sm" />
           </div>
           <div class="overflow-x-auto">
@@ -539,8 +558,8 @@
 
       <!-- COMPRAS -->
       <section id="tab-compras" class="tab-panel hidden grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-5 bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm space-y-3">
-          <h2 class="font-extrabold text-base">Registrar Entrada de Mercancía</h2>
+        <div class="lg:col-span-5 surface-card p-5 space-y-3">
+          <h2 class="font-extrabold text-base text-[#143827]">Registrar Entrada de Mercancía</h2>
           <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Suplidor</label><input id="comp-suplidor" type="text" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm" /></div>
           <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Código de barras *</label><input id="comp-barcode" type="text" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm" /></div>
           <div class="grid grid-cols-3 gap-2">
@@ -548,17 +567,17 @@
             <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Costo</label><input id="comp-cost" type="number" min="0" step="0.01" class="w-full rounded-xl border border-[#cbd5cf] px-2.5 py-2 text-sm" /></div>
             <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Precio</label><input id="comp-price" type="number" min="0" step="0.01" class="w-full rounded-xl border border-[#cbd5cf] px-2.5 py-2 text-sm" /></div>
           </div>
-          <button id="btn-save-purchase" type="button" class="w-full py-2.5 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-bold text-sm">Guardar Compra y Actualizar Stock</button>
+          <button id="btn-save-purchase" type="button" class="w-full py-2.5 rounded-xl bg-[#143827] hover:bg-[#1f5139] text-[#f4f1ea] font-bold text-sm transition">Guardar Compra y Actualizar Stock</button>
         </div>
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm">
-          <h2 class="font-extrabold text-base mb-3">Compras en Cola / Historial Local</h2>
+        <div class="lg:col-span-7 surface-card p-5">
+          <h2 class="font-extrabold text-base text-[#143827] mb-3">Compras en Cola / Historial Local</h2>
           <div class="overflow-x-auto"><table class="w-full text-left text-xs sm:text-sm"><thead class="bg-[#f4f1ea] text-[#143827]"><tr><th class="py-2 px-2">Fecha</th><th class="py-2 px-2">Suplidor</th><th class="py-2 px-2">Código</th><th class="py-2 px-2">Cant.</th><th class="py-2 px-2">Costo</th><th class="py-2 px-2">Precio</th></tr></thead><tbody id="purchases-tbody" class="divide-y divide-[#edf1ee]"></tbody></table></div>
         </div>
       </section>
 
       <!-- AJUSTES POR LOTE -->
       <section id="tab-ajustes" class="tab-panel hidden space-y-4">
-        <div class="bg-white rounded-2xl border border-[#dce3de] p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="surface-card p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="font-extrabold text-base text-[#143827]">Conteo Físico / Ajuste por Lote</h2>
@@ -574,7 +593,7 @@
             <button id="btn-aj-add" type="button" class="px-4 py-2.5 rounded-xl bg-[#f4f1ea] hover:bg-[#e7e2d6] text-[#143827] font-bold text-xs whitespace-nowrap">+ Agregar</button>
           </div>
 
-          <div class="border border-[#dce3de] rounded-xl overflow-hidden">
+          <div class="border border-[#dce3de] rounded-2xl overflow-hidden">
             <div class="bg-[#f4f1ea] text-[#143827] text-[11px] font-bold uppercase px-3 py-2 grid grid-cols-12 gap-2 items-center">
               <div class="col-span-4">Producto</div>
               <div class="col-span-3">Código</div>
@@ -602,7 +621,7 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-[#dce3de] p-4 sm:p-5 shadow-sm">
+        <div class="surface-card p-4 sm:p-5">
           <h2 class="font-extrabold text-base text-[#143827] mb-3">Resumen de Inventarios Aplicados</h2>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs sm:text-sm">
@@ -623,16 +642,16 @@
 
       <!-- HISTORIAL DE CAJA -->
       <section id="tab-cierre" class="tab-panel hidden grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-5 bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm space-y-3">
+        <div class="lg:col-span-5 surface-card p-5 space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="font-extrabold text-base">Estado de Caja</h2>
+            <h2 class="font-extrabold text-base text-[#143827]">Estado de Caja</h2>
             <span id="shift-status-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#f4f1ea] text-[#143827]">Cerrada</span>
           </div>
-          <div id="hist-open-box" class="bg-[#f4f1ea] border border-[#dce3de] rounded-xl p-3 space-y-2">
+          <div id="hist-open-box" class="bg-[#f4f1ea] border border-[#dce3de] rounded-2xl p-3.5 space-y-2">
             <p class="text-xs text-[#5a6b62]">No hay una caja abierta en este momento.</p>
             <button id="btn-open-shift-modal" type="button" class="w-full py-2.5 rounded-xl bg-[#143827] text-[#f4f1ea] font-bold text-sm">Abrir Caja</button>
           </div>
-          <div id="hist-active-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2 text-xs">
+          <div id="hist-active-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2 text-xs">
             <div class="flex justify-between"><span>Apertura:</span><strong id="hist-open-time">—</strong></div>
             <div class="flex justify-between"><span>Efectivo inicial:</span><strong id="hist-initial-cash">RD$ 0.00</strong></div>
             <div class="flex justify-between"><span>Efectivo esperado:</span><strong id="hist-expected-cash" class="text-[#143827]">RD$ 0.00</strong></div>
@@ -640,8 +659,8 @@
           </div>
         </div>
 
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm">
-          <h2 class="font-extrabold text-base mb-3">Historial de Cierres</h2>
+        <div class="lg:col-span-7 surface-card p-5">
+          <h2 class="font-extrabold text-base text-[#143827] mb-3">Historial de Cierres</h2>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs sm:text-sm">
               <thead class="bg-[#f4f1ea] text-[#143827]">
@@ -655,8 +674,8 @@
 
       <!-- CONFIGURACIÓN -->
       <section id="tab-config" class="tab-panel hidden grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white rounded-2xl border border-[#dce3de] p-5 shadow-sm space-y-4">
-          <h2 class="font-extrabold text-base">Conexión Google Apps Script (Web App /exec)</h2>
+        <div class="surface-card p-5 space-y-4">
+          <h2 class="font-extrabold text-base text-[#143827]">Conexión Google Apps Script (Web App /exec)</h2>
           <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">URL /exec</label><input id="cfg-exec-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2.5 text-sm" /></div>
           <div class="flex flex-wrap gap-2">
             <button id="btn-save-config" type="button" class="px-4 py-2.5 rounded-xl bg-[#143827] text-[#f4f1ea] font-bold text-sm">Guardar URL</button>
@@ -667,23 +686,23 @@
             <select id="cfg-ticket-width" class="rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm bg-white"><option value="80mm">Rollo 80mm (Estándar)</option><option value="58mm">Rollo 58mm (Compacto)</option></select>
           </div>
         </div>
-        <div class="bg-white rounded-2xl border border-[#dce3de] p-5 shadow-sm space-y-4">
-          <h2 class="font-extrabold text-base">Respaldo Local y Datos de Prueba</h2>
+        <div class="surface-card p-5 space-y-4">
+          <h2 class="font-extrabold text-base text-[#143827]">Respaldo Local y Datos de Prueba</h2>
           <div class="flex flex-wrap gap-2">
             <button id="btn-seed-demo" type="button" class="px-4 py-2.5 rounded-xl bg-amber-400 text-[#0f1f17] font-bold text-sm">Cargar Datos de Ejemplo (Bora)</button>
             <button id="btn-export-json" type="button" class="px-4 py-2.5 rounded-xl border border-[#cbd5cf] font-bold text-sm">Exportar JSON</button>
             <label class="px-4 py-2.5 rounded-xl border border-[#cbd5cf] font-bold text-sm cursor-pointer">Importar JSON <input id="input-import-json" type="file" accept=".json" class="hidden" /></label>
             <button id="btn-export-products-csv" type="button" class="px-4 py-2.5 rounded-xl border border-[#cbd5cf] font-bold text-sm">CSV Productos</button>
           </div>
-          <div id="sync-log" class="bg-[#0b1d14] text-emerald-300 font-mono text-xs rounded-xl p-3 h-40 overflow-y-auto">[Listo] Base local IndexedDB inicializada.</div>
+          <div id="sync-log" class="bg-[#0b1d14] text-emerald-300 font-mono text-xs rounded-2xl p-3 h-40 overflow-y-auto">[Listo] Base local IndexedDB inicializada.</div>
         </div>
       </section>
     </main>
   </div>
 
   <!-- MODALES VENTAS -->
-  <div id="v-detail-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden max-h-[88vh] flex flex-col">
+  <div id="v-detail-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="modal-panel max-w-2xl w-full overflow-hidden max-h-[88vh] flex flex-col">
       <div class="px-5 py-4 text-[#f4f1ea] flex items-center justify-between" style="background:linear-gradient(90deg,#143827,#1f5139);">
         <h3 id="v-detail-title" class="font-extrabold text-base">Detalle de la Venta</h3>
         <button type="button" onclick="closeModal('v-detail-modal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold">✕</button>
@@ -692,8 +711,8 @@
     </div>
   </div>
 
-  <div id="v-chart-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
+  <div id="v-chart-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="modal-panel max-w-lg w-full overflow-hidden max-h-[85vh] flex flex-col">
       <div class="px-5 py-4 text-[#f4f1ea] flex items-center justify-between" style="background:linear-gradient(90deg,#143827,#1f5139);">
         <h3 id="v-chart-title" class="font-extrabold text-base">Detalle de Resumen</h3>
         <button type="button" onclick="closeModal('v-chart-modal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold">✕</button>
@@ -702,8 +721,8 @@
     </div>
   </div>
 
-  <div id="v-pay-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+  <div id="v-pay-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="modal-panel max-w-md w-full overflow-hidden">
       <div class="px-5 py-4 text-[#f4f1ea] flex items-center justify-between" style="background:linear-gradient(90deg,#143827,#1f5139);">
         <h3 id="v-pay-title" class="font-extrabold text-base">Registrar Pago</h3>
         <button type="button" onclick="closeModal('v-pay-modal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold">✕</button>
@@ -723,8 +742,8 @@
   </div>
 
   <!-- MODAL DUPLICAR VENTA (2 COLUMNAS) -->
-  <div id="v-dup-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/75 flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-3xl max-w-5xl w-full shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+  <div id="v-dup-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/75 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4">
+    <div class="modal-panel max-w-5xl w-full overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-5 py-3.5 text-[#f4f1ea] flex items-center justify-between" style="background:linear-gradient(90deg,#143827,#1f5139);">
         <h3 id="v-dup-title" class="font-extrabold text-base">Duplicar Venta</h3>
         <button type="button" onclick="closeModal('v-dup-modal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold">✕</button>
@@ -738,7 +757,7 @@
             <button type="button" onclick="addDupProdFromInput()" class="px-4 py-2 rounded-xl bg-[#143827] text-[#f4f1ea] font-bold text-xs">+</button>
             <div id="dup-suggestions" class="hidden absolute left-0 right-12 top-10 bg-white border border-[#dce3de] rounded-xl shadow-lg z-20 max-h-48 overflow-y-auto text-xs"></div>
           </div>
-          <div class="border border-[#dce3de] rounded-xl overflow-x-auto">
+          <div class="border border-[#dce3de] rounded-2xl overflow-x-auto">
             <table class="w-full text-left text-xs">
               <thead class="bg-[#f4f1ea] text-[#143827] text-[10px] font-extrabold uppercase">
                 <tr>
@@ -793,8 +812,8 @@
   </div>
 
   <!-- MODAL PESAJE (LB) -->
-  <div id="weight-modal" class="hidden fixed inset-0 z-[9999] bg-[#0f1f17]/75 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xs w-full shadow-2xl overflow-hidden border border-[#dce3de]">
+  <div id="weight-modal" class="hidden fixed inset-0 z-[9999] bg-[#0f1f17]/75 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="modal-panel max-w-xs w-full overflow-hidden">
       <div class="px-4 py-3 text-[#f4f1ea] flex items-center justify-between" style="background:linear-gradient(90deg,#143827,#1f5139);">
         <h3 class="font-extrabold text-sm">Peso en Libras (LB)</h3>
         <button id="btn-close-weight" type="button" class="w-7 h-7 rounded-full bg-[#f4f1ea]/15 hover:bg-[#f4f1ea]/25 font-bold text-xs">✕</button>
@@ -818,8 +837,8 @@
   </div>
 
   <!-- MODAL DETALLE DE INVENTARIO -->
-  <div id="adjustment-detail-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden border border-[#dce3de] max-h-[88vh] flex flex-col">
+  <div id="adjustment-detail-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="modal-panel max-w-2xl w-full overflow-hidden max-h-[88vh] flex flex-col">
       <div class="px-5 py-4 text-[#f4f1ea] flex items-center justify-between" style="background:linear-gradient(90deg,#143827,#1f5139);">
         <div>
           <h3 id="aj-detail-title" class="font-extrabold text-base leading-tight">DETALLE DE INVENTARIO</h3>
@@ -853,8 +872,8 @@
   </div>
 
   <!-- SUB-VENTANA EXPORTAR INVENTARIO -->
-  <div id="export-aj-modal" class="hidden fixed inset-0 z-[60] bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-xs w-full shadow-2xl overflow-hidden border border-[#dce3de]">
+  <div id="export-aj-modal" class="hidden fixed inset-0 z-[60] bg-[#0f1f17]/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="modal-panel max-w-xs w-full overflow-hidden">
       <div class="px-5 py-3.5 text-[#f4f1ea] flex items-center justify-between" style="background:linear-gradient(90deg,#143827,#1f5139);">
         <h3 class="font-extrabold text-sm">EXPORTAR INVENTARIO</h3>
         <button id="btn-close-export-aj" type="button" class="w-7 h-7 rounded-full bg-[#f4f1ea]/15 hover:bg-[#f4f1ea]/25 font-bold text-xs">✕</button>
@@ -867,8 +886,8 @@
   </div>
 
   <!-- MODAL DESCUENTO -->
-  <div id="discount-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden border border-[#dce3de]">
+  <div id="discount-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="modal-panel max-w-sm w-full overflow-hidden">
       <div class="px-5 py-4 text-[#f4f1ea] flex items-center justify-between" style="background:linear-gradient(90deg,#143827,#1f5139);">
         <div class="flex items-center gap-2.5">
           <span class="w-8 h-8 rounded-xl bg-[#f4f1ea]/15 text-[#f4f1ea] flex items-center justify-center font-extrabold text-sm">%</span>
@@ -891,8 +910,8 @@
   </div>
 
   <!-- MODAL ENVÍO -->
-  <div id="shipping-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden border border-[#dce3de]">
+  <div id="shipping-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="modal-panel max-w-sm w-full overflow-hidden">
       <div class="px-5 py-4 text-[#f4f1ea] flex items-center justify-between" style="background:linear-gradient(90deg,#143827,#1f5139);">
         <h3 class="font-extrabold text-base leading-tight">COBRO DE ENVÍO</h3>
         <button id="btn-close-shipping" type="button" class="w-8 h-8 rounded-full bg-[#f4f1ea]/15 hover:bg-[#f4f1ea]/25 font-bold">✕</button>
@@ -908,8 +927,8 @@
   </div>
 
   <!-- MODAL VENTAS GUARDADAS -->
-  <div id="held-sales-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3 max-h-[85vh] flex flex-col">
+  <div id="held-sales-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="modal-panel max-w-lg w-full p-5 space-y-3 max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between border-b border-[#edf1ee] pb-2">
         <h3 class="font-extrabold text-base text-[#143827]">Ventas Guardadas</h3>
         <button id="btn-close-held" type="button" class="text-[#5a6b62] hover:text-[#0f1f17] font-bold">✕</button>
@@ -919,8 +938,8 @@
   </div>
 
   <!-- MODAL COBRO -->
-  <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
+  <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="modal-panel max-w-md w-full p-5 space-y-4">
       <div class="flex items-center justify-between border-b border-[#edf1ee] pb-2.5">
         <div>
           <h3 class="font-extrabold text-lg text-[#143827]">Cobrar Venta</h3>
@@ -946,8 +965,8 @@
   </div>
 
   <!-- MODAL ABRIR CAJA -->
-  <div id="open-shift-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-3">
+  <div id="open-shift-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="modal-panel max-w-sm w-full p-5 space-y-3">
       <div class="flex items-center justify-between"><h3 class="font-extrabold text-base text-[#143827]">Abrir Caja</h3><button id="btn-cancel-open-shift" type="button" class="text-[#5a6b62] hover:text-[#0f1f17] font-bold">✕</button></div>
       <p class="text-xs text-[#5a6b62]">Indica con cuánto efectivo inicia la caja para habilitar el POS.</p>
       <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Efectivo inicial (RD$)</label><input id="shift-initial-cash" type="number" min="0" step="10" value="1000" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-base font-bold" /></div>
@@ -956,8 +975,8 @@
   </div>
 
   <!-- MODAL CERRAR CAJA -->
-  <div id="close-shift-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+  <div id="close-shift-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4">
+    <div class="modal-panel max-w-2xl w-full overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-5 py-4 text-[#f4f1ea] flex items-center justify-between" style="background:linear-gradient(90deg,#143827,#1f5139);">
         <div><h3 class="font-extrabold text-lg leading-tight">CERRAR CAJA</h3><p id="close-range-label" class="text-[11px] text-emerald-100">Turno activo</p></div>
         <button id="btn-x-close-shift" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold">✕</button>
@@ -1006,8 +1025,8 @@
   </div>
 
   <!-- MODAL VENTA RÁPIDA -->
-  <div id="vr-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-3">
+  <div id="vr-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="modal-panel max-w-sm w-full p-5 space-y-3">
       <div class="flex items-center justify-between"><h3 class="font-extrabold text-base text-[#143827]">Venta Rápida</h3><button id="vr-cancel" type="button" class="text-[#5a6b62] hover:text-[#0f1f17] font-bold">✕</button></div>
       <div class="space-y-2.5">
         <div><label class="block text-xs font-semibold text-[#5a6b62] mb-1">Nombre</label><input id="vr-nombre" type="text" placeholder="Ej. Hielo / Funda / Servicio" class="w-full rounded-xl border border-[#cbd5cf] px-3 py-2 text-sm font-medium" /></div>
@@ -1021,8 +1040,8 @@
   </div>
 
   <!-- MODAL ABONO -->
-  <div id="abono-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3">
+  <div id="abono-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="modal-panel max-w-md w-full p-5 space-y-3">
       <div class="flex items-center justify-between"><h3 class="font-extrabold text-base">Registrar Abono a Crédito</h3><button id="btn-close-abono" type="button" class="text-[#5a6b62] font-bold">✕</button></div>
       <p id="abono-client-info" class="text-xs text-[#5a6b62] bg-[#f4f1ea] p-2.5 rounded-xl"></p>
       <input id="abono-client-id" type="hidden" />
@@ -1034,8 +1053,8 @@
   </div>
 
   <!-- MODAL TICKET -->
-  <div id="ticket-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3 max-h-[92vh] overflow-y-auto">
+  <div id="ticket-modal" class="hidden fixed inset-0 z-50 bg-[#0f1f17]/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="modal-panel max-w-md w-full p-5 space-y-3 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between"><h3 id="ticket-modal-title" class="font-extrabold text-base text-[#143827]">Vista Previa de Ticket</h3><button id="btn-close-ticket" type="button" class="text-[#5a6b62] font-bold">✕</button></div>
       <div id="print-area" class="ticket-preview p-4 rounded-xl leading-relaxed mx-auto"></div>
       <div class="flex gap-2">
@@ -1175,7 +1194,7 @@
 
     function updateNetworkUI() {
       const online = navigator.onLine, badge = document.getElementById('net-status');
-      if (badge) { badge.className = online ? 'inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-full bg-emerald-100 text-emerald-800' : 'inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-full bg-amber-100 text-amber-800'; badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${online ? 'bg-emerald-600' : 'bg-amber-500'}"></span> ${online ? 'Online' : 'Offline'}`; }
+      if (badge) { badge.className = online ? 'inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800' : 'inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800'; badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${online ? 'bg-emerald-600' : 'bg-amber-500'}"></span> ${online ? 'Online' : 'Offline'}`; }
     }
 
     async function pullFromSheet() {
@@ -1403,9 +1422,7 @@
       tfoot.innerHTML = `<tr><td colspan="6" class="py-2.5 px-3 text-right">TOTALES:</td><td class="py-2.5 px-2 text-right">${fmtRD(sumT)}</td><td class="py-2.5 px-2 text-right text-emerald-700">${fmtRD(sumP)}</td><td class="py-2.5 px-2 text-right text-[#6d283a]">${fmtRD(sumB)}</td><td class="py-2.5 px-2 text-right">RD$ 0.00</td><td colspan="2"></td></tr>`;
     }
 
-    function toggleVentasCheck(id, checked) {
-      if (checked) selectedVentasIds.add(id); else selectedVentasIds.delete(id);
-    }
+    function toggleVentasCheck(id, checked) { if (checked) selectedVentasIds.add(id); else selectedVentasIds.delete(id); }
     function toggleSelectAllVentas(checked) {
       const list = getFilteredVentas();
       selectedVentasIds = checked ? new Set(list.map(v => v.id_venta)) : new Set();
@@ -1452,9 +1469,8 @@
     }
 
     function openMultiPayModal(src) {
-      if (src === 'credito') {
-        activePayIds = [...selectedCreditoIds];
-      } else {
+      if (src === 'credito') activePayIds = [...selectedCreditoIds];
+      else {
         const owed = getFilteredVentas().filter(v => !getSalePaidBalance(v).isPaid);
         activePayIds = selectedVentasIds.size ? owed.filter(v => selectedVentasIds.has(v.id_venta)).map(v => v.id_venta) : owed.map(v => v.id_venta);
       }
@@ -1485,26 +1501,15 @@
         const apply = Math.min(balance, rem);
         s.pagos = s.pagos || [];
         s.pagos.push({ id_pago: uid('P'), metodo, monto: apply, referencia: ref || 'Abono desde Ventas' });
-        const after = getSalePaidBalance(s);
-        if (after.isPaid) s.estado = 'PAGADA';
+        if (getSalePaidBalance(s).isPaid) s.estado = 'PAGADA';
         rem -= apply;
       }
       selectedVentasIds.clear(); selectedCreditoIds.clear();
-      await persistAll();
-      closeModal('v-pay-modal');
-      renderVentasAll();
-      toast('Pago aplicado correctamente.', 'success');
+      await persistAll(); closeModal('v-pay-modal'); renderVentasAll(); toast('Pago aplicado correctamente.', 'success');
     }
 
     function openDuplicateModal(v) {
-      dupItems = (v.detalles || []).map(d => ({
-        codigo_barras: d.codigo_barras,
-        nombre: d.nombre,
-        unidad: normalizeUnit(d.unidad),
-        precio_unitario: Number(d.precio_unitario || 0),
-        cantidad: Number(d.cantidad || 1),
-        descuento_linea: Number(d.descuento_linea || 0)
-      }));
+      dupItems = (v.detalles || []).map(d => ({ codigo_barras: d.codigo_barras, nombre: d.nombre, unidad: normalizeUnit(d.unidad), precio_unitario: Number(d.precio_unitario || 0), cantidad: Number(d.cantidad || 1), descuento_linea: Number(d.descuento_linea || 0) }));
       document.getElementById('v-dup-title').textContent = `Duplicar Venta (${v.id_venta})`;
       document.getElementById('dup-client').value = v.cliente_nombre || 'Cliente de paso';
       document.getElementById('dup-status').value = v.estado === 'CREDITO' ? 'CREDITO' : 'PAGADA';
@@ -1533,8 +1538,7 @@
     }
 
     function addDupProduct(code) {
-      const p = state.products.find(x => String(x.codigo_barras) === String(code));
-      if (!p) return;
+      const p = state.products.find(x => String(x.codigo_barras) === String(code)); if (!p) return;
       const ex = dupItems.find(i => i.codigo_barras === p.codigo_barras);
       if (ex) ex.cantidad += 1;
       else dupItems.push({ codigo_barras: p.codigo_barras, nombre: p.nombre, unidad: normalizeUnit(p.unidad), precio_unitario: Number(p.precio || 0), cantidad: 1, descuento_linea: 0 });
@@ -1591,23 +1595,15 @@
       };
       state.salesHistory.push(newSale);
       state.queue.ventas.push(newSale);
-      await persistAll();
-      closeModal('v-dup-modal');
-      renderVentasAll();
-      toast(`Venta duplicada ${newSale.id_venta} creada.`, 'success');
+      await persistAll(); closeModal('v-dup-modal'); renderVentasAll(); toast(`Venta duplicada ${newSale.id_venta} creada.`, 'success');
     }
 
     function buildDonutSVG(items, chartKey) {
       const total = items.reduce((a, x) => a + x.value, 0) || 1;
-      let acc = 0;
-      const r = 42, c = 2 * Math.PI * r;
+      let acc = 0; const r = 42, c = 2 * Math.PI * r;
       const circles = items.slice(0, 6).map((it, i) => {
-        const pct = it.value / total;
-        const dash = pct * c;
-        const offset = -acc * c;
-        acc += pct;
-        const color = CHART_COLORS[i % CHART_COLORS.length];
-        return `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${color}" stroke-width="18" stroke-dasharray="${dash} ${c}" stroke-dashoffset="${offset}" style="cursor:pointer" onclick="openChartDetail('${chartKey}', '${it.label.replace(/'/g, '')}')" />`;
+        const pct = it.value / total, dash = pct * c, offset = -acc * c; acc += pct;
+        return `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${CHART_COLORS[i % CHART_COLORS.length]}" stroke-width="18" stroke-dasharray="${dash} ${c}" stroke-dashoffset="${offset}" style="cursor:pointer" onclick="openChartDetail('${chartKey}', '${it.label.replace(/'/g, '')}')" />`;
       }).join('');
       return `<svg viewBox="0 0 120 120" class="w-32 h-32 shrink-0 -rotate-90">${circles}</svg>`;
     }
@@ -1630,9 +1626,8 @@
         prod: { title: 'Productos Más Vendidos', items: toArr(byProd) },
         metodo: { title: 'Ventas por Método de Pago', items: toArr(byMethod) }
       };
-      const grid = document.getElementById('resumen-charts-grid');
-      grid.innerHTML = Object.entries(window._vCharts).map(([k, ch]) => `
-        <div class="bg-white rounded-2xl border border-[#dce3de] p-4 shadow-sm space-y-3">
+      document.getElementById('resumen-charts-grid').innerHTML = Object.entries(window._vCharts).map(([k, ch]) => `
+        <div class="surface-card p-4 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="font-extrabold text-sm text-[#143827]">${ch.title}</h3>
             <button type="button" onclick="openChartDetail('${k}', '')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#f4f1ea] text-[#143827] hover:bg-[#e7e2d6]">Más detalle</button>
@@ -1647,16 +1642,12 @@
     }
 
     function openChartDetail(key, highlightLabel) {
-      const ch = window._vCharts?.[key];
-      if (!ch) return;
+      const ch = window._vCharts?.[key]; if (!ch) return;
       const tot = ch.items.reduce((a, x) => a + x.value, 0) || 1;
       document.getElementById('v-chart-title').textContent = ch.title;
       document.getElementById('v-chart-body').innerHTML = ch.items.length ? ch.items.map((it, i) => {
         const isHi = highlightLabel && it.label === highlightLabel;
-        return `<div class="rounded-xl p-3 flex items-center justify-between border ${isHi ? 'border-[#143827] bg-[#f4f1ea]' : 'border-[#edf1ee] bg-white'}">
-          <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background:${CHART_COLORS[i % CHART_COLORS.length]}"></span><span class="font-bold">${it.label}</span></div>
-          <div class="text-right"><div class="font-extrabold text-[#143827]">${fmtRD(it.value)}</div><div class="text-[10px] text-[#5a6b62]">${((it.value / tot) * 100).toFixed(1)}%</div></div>
-        </div>`;
+        return `<div class="rounded-xl p-3 flex items-center justify-between border ${isHi ? 'border-[#143827] bg-[#f4f1ea]' : 'border-[#edf1ee] bg-white'}"><div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background:${CHART_COLORS[i % CHART_COLORS.length]}"></span><span class="font-bold">${it.label}</span></div><div class="text-right"><div class="font-extrabold text-[#143827]">${fmtRD(it.value)}</div><div class="text-[10px] text-[#5a6b62]">${((it.value / tot) * 100).toFixed(1)}%</div></div></div>`;
       }).join('') : '<p class="text-center text-[#5a6b62] py-6">Aún no hay datos para mostrar.</p>';
       document.getElementById('v-chart-modal').classList.remove('hidden');
     }
@@ -1667,9 +1658,7 @@
       state.salesHistory.forEach(v => (v.detalles || []).forEach(d => {
         const k = d.nombre;
         if (!map[k]) map[k] = { nombre: k, qty: 0, rev: 0, inv: 0 };
-        map[k].qty += Number(d.cantidad || 0);
-        map[k].rev += Number(d.subtotal_linea || 0);
-        map[k].inv += 1;
+        map[k].qty += Number(d.cantidad || 0); map[k].rev += Number(d.subtotal_linea || 0); map[k].inv += 1;
       }));
       const rows = Object.values(map).filter(r => !q || r.nombre.toLowerCase().includes(q)).sort((a, b) => b.qty - a.qty);
       const card = document.getElementById('vp-summary-card');
@@ -1716,9 +1705,7 @@
     function copyVentasTable() {
       const list = getFilteredVentas();
       const txt = list.map(v => { const x = getSalePaidBalance(v); return `${v.id_venta}\t${v.cliente_nombre}\t${x.total.toFixed(2)}\t${x.paid.toFixed(2)}\t${x.balance.toFixed(2)}`; }).join('\n');
-      navigator.clipboard?.writeText(txt);
-      togglePrinterMenu();
-      toast('Tabla copiada al portapapeles.', 'success');
+      navigator.clipboard?.writeText(txt); togglePrinterMenu(); toast('Tabla copiada al portapapeles.', 'success');
     }
 
     function exportVentasCSV() {
@@ -1726,51 +1713,34 @@
       const h = ['Factura','Fecha','Vendedor','Cliente','Productos','Total','Pagado','Balance','Estado'];
       const rows = list.map(v => { const x = getSalePaidBalance(v); return [v.id_venta, new Date(v.fecha_hora).toLocaleString('es-DO'), v.vendedor || v.rol_usuario, v.cliente_nombre, prodSummaryText(v), x.total.toFixed(2), x.paid.toFixed(2), x.balance.toFixed(2), x.isPaid ? 'PAGADO' : 'ADEUDADO']; });
       const csv = [h, ...rows].map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }));
-      a.download = `ventas_bora_${Date.now()}.csv`;
-      a.click();
-      togglePrinterMenu();
-      toast('Excel (CSV) descargado.', 'success');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' })); a.download = `ventas_bora_${Date.now()}.csv`; a.click();
+      togglePrinterMenu(); toast('Excel (CSV) descargado.', 'success');
     }
 
     function printVentasReport() {
-      togglePrinterMenu();
-      document.body.classList.add('printing-sales-report');
-      window.print();
-      setTimeout(() => document.body.classList.remove('printing-sales-report'), 400);
+      togglePrinterMenu(); document.body.classList.add('printing-sales-report'); window.print(); setTimeout(() => document.body.classList.remove('printing-sales-report'), 400);
     }
 
-    function renderVentasAll() {
-      renderVentasTable();
-      renderVentasResumen();
-      renderVentasProductos();
-      renderVentasCredito();
-    }
+    function renderVentasAll() { renderVentasTable(); renderVentasResumen(); renderVentasProductos(); renderVentasCredito(); }
 
-    /* ============== CAJA / POS ORIGINAL ============== */
+    /* ============== CAJA / POS ============== */
     function mostrarZoomEscaneo(prod, durationMs = 1600) {
-      const overlay = document.getElementById('scanZoomOverlay');
-      const img = document.getElementById('scanZoomImg');
-      img.src = prod.url_foto || placeholderImg(prod.nombre);
-      img.style.display = 'block';
+      const overlay = document.getElementById('scanZoomOverlay'), img = document.getElementById('scanZoomImg');
+      img.src = prod.url_foto || placeholderImg(prod.nombre); img.style.display = 'block';
       document.getElementById('scanZoomNombre').textContent = prod.nombre || '';
       document.getElementById('scanZoomPrecio').textContent = fmtRD(prod.precio);
       overlay.style.display = 'flex';
-      clearTimeout(scanZoomTimer);
-      scanZoomTimer = setTimeout(() => { overlay.style.display = 'none'; }, durationMs);
+      clearTimeout(scanZoomTimer); scanZoomTimer = setTimeout(() => { overlay.style.display = 'none'; }, durationMs);
     }
 
     function openWeightModal(prod) {
-      clearTimeout(scanZoomTimer);
-      document.getElementById('scanZoomOverlay').style.display = 'none';
+      clearTimeout(scanZoomTimer); document.getElementById('scanZoomOverlay').style.display = 'none';
       pendingWeightProduct = prod;
       document.getElementById('weight-prod-img').src = prod.url_foto || placeholderImg(prod.nombre);
       document.getElementById('weight-prod-name').textContent = prod.nombre || '';
       document.getElementById('weight-prod-price').textContent = `${fmtRD(prod.precio)} / lb`;
       const inp = document.getElementById('weight-input'); inp.value = '';
-      document.getElementById('weight-modal').classList.remove('hidden');
-      setTimeout(() => inp.focus(), 50);
+      document.getElementById('weight-modal').classList.remove('hidden'); setTimeout(() => inp.focus(), 50);
     }
 
     function applyWeightModal() {
@@ -1778,8 +1748,7 @@
       const lbs = Number(document.getElementById('weight-input').value || 0);
       if (!Number.isFinite(lbs) || lbs <= 0) return toast('Ingresa un peso mayor a 0 lb.', 'warn');
       const prod = pendingWeightProduct; pendingWeightProduct = null;
-      document.getElementById('weight-modal').classList.add('hidden');
-      commitCartItem(prod, lbs, 'LB');
+      document.getElementById('weight-modal').classList.add('hidden'); commitCartItem(prod, lbs, 'LB');
     }
 
     function commitCartItem(prod, qty, unit) {
@@ -1790,10 +1759,8 @@
     }
 
     function openShiftModal(afterTab = null) {
-      pendingTabAfterOpenShift = afterTab;
-      document.getElementById('shift-initial-cash').value = '1000';
-      document.getElementById('open-shift-modal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('shift-initial-cash').focus(), 50);
+      pendingTabAfterOpenShift = afterTab; document.getElementById('shift-initial-cash').value = '1000';
+      document.getElementById('open-shift-modal').classList.remove('hidden'); setTimeout(() => document.getElementById('shift-initial-cash').focus(), 50);
     }
 
     function openCloseShiftModal() {
@@ -1801,8 +1768,7 @@
       const s = state.shift;
       const contadoVentas = Number(s.ventas_efectivo || 0) + Number(s.ventas_transferencia || 0) + Number(s.ventas_bonos || 0) + Number(s.ventas_otros || 0);
       const ventasTotales = contadoVentas + Number(s.ventas_credito || 0);
-      const gastos = Number(s.gastos || 0);
-      const esperado = Number(s.efectivo_inicial || 0) + Number(s.ventas_efectivo || 0) - gastos;
+      const gastos = Number(s.gastos || 0), esperado = Number(s.efectivo_inicial || 0) + Number(s.ventas_efectivo || 0) - gastos;
       document.getElementById('close-range-label').textContent = `Apertura: ${new Date(s.fecha_apertura).toLocaleString('es-DO')} • Usuario: ${state.user?.nombre || ''}`;
       document.getElementById('m-ventas-totales').textContent = fmtRD(ventasTotales);
       document.getElementById('m-pagos-totales').textContent = fmtRD(contadoVentas);
@@ -1818,19 +1784,14 @@
       document.getElementById('m-conc-efectivo').textContent = fmtRD(s.ventas_efectivo || 0);
       document.getElementById('m-conc-gastos').textContent = fmtRD(gastos);
       document.getElementById('m-conc-esperado').textContent = fmtRD(esperado);
-      document.getElementById('close-counted').value = '';
-      document.getElementById('close-notes').value = '';
-      updateCloseDiff();
-      document.getElementById('close-shift-modal').classList.remove('hidden');
+      document.getElementById('close-counted').value = ''; document.getElementById('close-notes').value = '';
+      updateCloseDiff(); document.getElementById('close-shift-modal').classList.remove('hidden');
     }
 
     function updateCloseDiff() {
       if (!state.shift?.abierto) return;
-      const s = state.shift;
-      const esperado = Number(s.efectivo_inicial || 0) + Number(s.ventas_efectivo || 0) - Number(s.gastos || 0);
-      const raw = document.getElementById('close-counted').value;
-      const counted = raw === '' ? esperado : Number(raw || 0);
-      const diff = counted - esperado;
+      const s = state.shift, esperado = Number(s.efectivo_inicial || 0) + Number(s.ventas_efectivo || 0) - Number(s.gastos || 0);
+      const raw = document.getElementById('close-counted').value, counted = raw === '' ? esperado : Number(raw || 0), diff = counted - esperado;
       const el = document.getElementById('close-diff');
       el.textContent = (diff > 0 ? '+' : '') + fmtRD(diff);
       el.className = `w-full rounded-xl border px-3 py-2 text-base font-extrabold ${Math.abs(diff) < 0.01 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-300 text-[#6d283a]'}`;
@@ -1856,7 +1817,7 @@
       if (!filtered.length) { grid.innerHTML = '<div class="col-span-full text-center py-10 text-xs text-[#5a6b62]">No hay productos que coincidan.</div>'; return; }
       grid.innerHTML = filtered.map(p => {
         const stock = safeStock(p.stock); const unit = normalizeUnit(p.unidad);
-        return `<button type="button" onclick="addToCart('${p.codigo_barras}', false)" class="group text-left bg-white border border-[#dce3de] hover:border-[#143827] rounded-2xl p-2.5 transition flex flex-col justify-between"><div class="aspect-[4/3] w-full rounded-xl bg-white border border-[#edf1ee] overflow-hidden mb-2 flex items-center justify-center"><img src="${p.url_foto || placeholderImg(p.nombre)}" alt="${p.nombre}" loading="lazy" decoding="async" onerror="if(!this.dataset.retry){this.dataset.retry='1';const s=this.src;setTimeout(()=>{this.src=s;},800);}else{this.onerror=null;this.src='${placeholderImg(p.nombre)}';}" class="w-full h-full object-contain group-hover:scale-105 transition" /></div><p class="text-[10px] font-mono text-[#5a6b62]">${p.codigo_barras} • ${unit}</p><h3 class="text-xs font-bold text-[#0f1f17] line-clamp-2">${p.nombre}</h3><div class="mt-2 flex items-center justify-between"><span class="text-sm font-extrabold text-[#143827]">${fmtRD(p.precio)}</span><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${stock <= 0 ? 'bg-[#6d283a]/15 text-[#6d283a]' : 'bg-[#f4f1ea] text-[#143827]'}">Stock: ${stock}</span></div></button>`;
+        return `<button type="button" onclick="addToCart('${p.codigo_barras}', false)" class="group text-left bg-white border border-[#dce3de] hover:border-[#143827] hover:shadow-md rounded-2xl p-2.5 transition flex flex-col justify-between"><div class="aspect-[4/3] w-full rounded-xl bg-white border border-[#edf1ee] overflow-hidden mb-2 flex items-center justify-center"><img src="${p.url_foto || placeholderImg(p.nombre)}" alt="${p.nombre}" loading="lazy" decoding="async" onerror="if(!this.dataset.retry){this.dataset.retry='1';const s=this.src;setTimeout(()=>{this.src=s;},800);}else{this.onerror=null;this.src='${placeholderImg(p.nombre)}';}" class="w-full h-full object-contain group-hover:scale-105 transition" /></div><p class="text-[10px] font-mono text-[#5a6b62]">${p.codigo_barras} • ${unit}</p><h3 class="text-xs font-bold text-[#0f1f17] line-clamp-2">${p.nombre}</h3><div class="mt-2 flex items-center justify-between"><span class="text-sm font-extrabold text-[#143827]">${fmtRD(p.precio)}</span><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${stock <= 0 ? 'bg-[#6d283a]/15 text-[#6d283a]' : 'bg-[#f4f1ea] text-[#143827]'}">Stock: ${stock}</span></div></button>`;
       }).join('');
     }
 
@@ -1870,18 +1831,15 @@
 
     function abrirVentaRapida() {
       document.getElementById('vr-nombre').value = ''; document.getElementById('vr-precio').value = ''; document.getElementById('vr-costo').value = '';
-      document.getElementById('vr-modal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('vr-nombre').focus(), 50);
+      document.getElementById('vr-modal').classList.remove('hidden'); setTimeout(() => document.getElementById('vr-nombre').focus(), 50);
     }
 
     function confirmarVentaRapida() {
       const nombre = (document.getElementById('vr-nombre').value || '').trim() || 'Venta rápida';
-      const precio = Number(document.getElementById('vr-precio').value || 0);
-      const costo = Math.max(0, Number(document.getElementById('vr-costo').value || 0));
+      const precio = Number(document.getElementById('vr-precio').value || 0), costo = Math.max(0, Number(document.getElementById('vr-costo').value || 0));
       if (!Number.isFinite(precio) || precio <= 0) return toast('Ingresa un precio mayor a 0.', 'warn');
       state.cart.push({ codigo_barras: 'VR-' + Date.now().toString().slice(-5), nombre, unidad: 'UN', precio_unitario: precio, costo_unitario: costo, cantidad: 1, descuento_linea: 0, es_rapida: true, seq: Date.now() + Math.random() });
-      document.getElementById('vr-modal').classList.add('hidden');
-      renderCart(); savePosDraft(); toast(`${nombre} (${fmtRD(precio)}) agregada.`, 'success');
+      document.getElementById('vr-modal').classList.add('hidden'); renderCart(); savePosDraft(); toast(`${nombre} (${fmtRD(precio)}) agregada.`, 'success');
     }
 
     function resetTicketState() {
@@ -1893,9 +1851,7 @@
     function holdCurrentSale() {
       if (!state.cart.length) return toast('No hay artículos en el ticket para guardar.', 'warn');
       const { total, discount, shipping } = calcCartTotals();
-      const clientId = document.getElementById('cart-client').value;
-      const clientName = document.getElementById('client-search-input').value.trim() || 'Consumidor Final';
-      state.heldSales.push({ id: uid('ESP'), hora: nowISO(), cliente_id: clientId, cliente_nombre: clientName, discountType: state.discountType, discountValue: state.discountValue, descuento: discount, envio: shipping, notas: document.getElementById('cart-notes').value.trim(), total, cart: JSON.parse(JSON.stringify(state.cart)) });
+      state.heldSales.push({ id: uid('ESP'), hora: nowISO(), cliente_id: document.getElementById('cart-client').value, cliente_nombre: document.getElementById('client-search-input').value.trim() || 'Consumidor Final', discountType: state.discountType, discountValue: state.discountValue, descuento: discount, envio: shipping, notas: document.getElementById('cart-notes').value.trim(), total, cart: JSON.parse(JSON.stringify(state.cart)) });
       resetTicketState(); persistAll(); renderCart(); toast('Venta guardada en espera.', 'success');
     }
 
@@ -1910,12 +1866,9 @@
 
     function restoreHeldSale(idx) {
       const h = state.heldSales[idx]; if (!h) return;
-      state.cart = h.cart || [];
-      document.getElementById('cart-client').value = h.cliente_id || '';
-      document.getElementById('client-search-input').value = h.cliente_id ? h.cliente_nombre : '';
+      state.cart = h.cart || []; document.getElementById('cart-client').value = h.cliente_id || ''; document.getElementById('client-search-input').value = h.cliente_id ? h.cliente_nombre : '';
       state.discountType = h.discountType || 'fix'; state.discountValue = Number(h.discountValue ?? h.descuento ?? 0); state.shippingValue = Number(h.envio || 0);
-      document.getElementById('cart-notes').value = h.notas || '';
-      state.heldSales.splice(idx, 1); persistAll(); document.getElementById('held-sales-modal').classList.add('hidden'); renderCart(); toast('Venta recuperada.', 'success');
+      document.getElementById('cart-notes').value = h.notas || ''; state.heldSales.splice(idx, 1); persistAll(); document.getElementById('held-sales-modal').classList.add('hidden'); renderCart(); toast('Venta recuperada.', 'success');
     }
     function deleteHeldSale(idx) { state.heldSales.splice(idx, 1); persistAll(); openHeldSalesModal(); }
 
@@ -1936,8 +1889,7 @@
       const val = Math.max(0, Number(state.discountValue || 0));
       const discount = state.discountType === 'pct' ? Math.min(subtotal, subtotal * (Math.min(100, val) / 100)) : Math.min(subtotal, val);
       const shipping = subtotal > 0 ? Math.max(0, Number(state.shippingValue || 0)) : 0;
-      document.getElementById('cart-discount').value = String(discount.toFixed(2));
-      document.getElementById('cart-shipping').value = String(shipping.toFixed(2));
+      document.getElementById('cart-discount').value = String(discount.toFixed(2)); document.getElementById('cart-shipping').value = String(shipping.toFixed(2));
       return { subtotal, discount, shipping, total: Math.max(0, subtotal - discount + shipping), itemsCount };
     }
 
@@ -1967,8 +1919,7 @@
       document.getElementById('checkout-items-label').textContent = `Total de artículos: ${itemsCount}`;
       document.getElementById('checkout-total-label').textContent = fmtRD(total);
       state.payments = [{ metodo: 'EFECTIVO', monto: Number(total.toFixed(2)), referencia: '' }];
-      renderPayments(total);
-      document.getElementById('checkout-modal').classList.remove('hidden');
+      renderPayments(total); document.getElementById('checkout-modal').classList.remove('hidden');
     }
 
     function renderPayments(totalDue) {
@@ -1989,8 +1940,7 @@
       const { subtotal, discount, shipping, total, itemsCount } = calcCartTotals();
       const paid = state.payments.reduce((a, p) => a + Number(p.monto || 0), 0);
       const creditAmount = state.payments.filter(p => p.metodo === 'CREDITO').reduce((a, p) => a + Number(p.monto || 0), 0);
-      const clientId = document.getElementById('cart-client').value;
-      const clientName = document.getElementById('client-search-input').value.trim() || 'Cliente de paso';
+      const clientId = document.getElementById('cart-client').value, clientName = document.getElementById('client-search-input').value.trim() || 'Cliente de paso';
       if (creditAmount > 0 && !clientId) return toast('Selecciona un cliente para CRÉDITO.', 'warn');
       if (paid + 0.01 < total) return toast('Monto pagado insuficiente.', 'warn');
       const saleId = uid('VTA'), fecha = nowISO();
@@ -2000,18 +1950,10 @@
       detalles.forEach(d => { if (d.es_rapida) return; const prod = state.products.find(p => String(p.codigo_barras) === String(d.codigo_barras)); if (prod) { prod.stock = Math.max(0, safeStock(prod.stock) - d.cantidad); prod.actualizado_en = fecha; } });
       if (clientId && creditAmount > 0) { const cli = state.clients.find(c => String(c.id_cliente) === String(clientId)); if (cli) cli.saldo_pendiente = Number(cli.saldo_pendiente || 0) + creditAmount; }
       if (state.shift && state.shift.abierto) { pagos.forEach(p => { if (p.metodo === 'EFECTIVO') state.shift.ventas_efectivo += p.monto; else if (p.metodo === 'TRANSFERENCIA') state.shift.ventas_transferencia += p.monto; else if (p.metodo === 'BONO') state.shift.ventas_bonos += p.monto; else if (p.metodo === 'CREDITO') state.shift.ventas_credito += p.monto; else state.shift.ventas_otros += p.monto; }); localStorage.setItem('BORA_SHIFT', JSON.stringify(state.shift)); }
-      state.queue.ventas.push(venta);
-      state.salesHistory.push(venta);
+      state.queue.ventas.push(venta); state.salesHistory.push(venta);
       state.lastTicket = { venta, itemsCount, paid, change: Math.max(0, paid - total) };
       document.getElementById('checkout-modal').classList.add('hidden');
-      persistAll().then(() => {
-        state.payments = [{ metodo: 'EFECTIVO', monto: 0, referencia: '' }];
-        resetTicketState();
-        renderAll();
-        openTicketModal(state.lastTicket, 'Ticket de Venta');
-        toast(`Venta ${saleId} guardada.`, 'success');
-        if (navigator.onLine && state.execUrl) syncQueueNow();
-      });
+      persistAll().then(() => { state.payments = [{ metodo: 'EFECTIVO', monto: 0, referencia: '' }]; resetTicketState(); renderAll(); openTicketModal(state.lastTicket, 'Ticket de Venta'); toast(`Venta ${saleId} guardada.`, 'success'); if (navigator.onLine && state.execUrl) syncQueueNow(); });
     }
 
     function openCurrentTicketPreview() {
@@ -2045,8 +1987,7 @@
       const val = (document.getElementById('client-search-input').value || '').trim().toLowerCase();
       if (!val) { document.getElementById('cart-client').value = ''; savePosDraft(); return; }
       const match = state.clients.find(c => String(c.nombre || '').toLowerCase() === val || `${c.nombre} (${c.telefono || ''})`.toLowerCase() === val || String(c.nombre || '').toLowerCase().includes(val));
-      document.getElementById('cart-client').value = match ? match.id_cliente : '';
-      savePosDraft();
+      document.getElementById('cart-client').value = match ? match.id_cliente : ''; savePosDraft();
     }
 
     function renderClients() {
@@ -2099,8 +2040,7 @@
     function openAdjustmentDetail(idInventario) {
       const batch = state.adjustmentBatches.find(b => b.id_inventario === idInventario); if (!batch) return;
       activeAdjustmentBatchId = batch.id_inventario;
-      const fechaStr = new Date(batch.fecha_hora).toLocaleString('es-DO');
-      const difText = `${batch.diferencia_total > 0 ? '+' : ''}${batch.diferencia_total}`;
+      const fechaStr = new Date(batch.fecha_hora).toLocaleString('es-DO'), difText = `${batch.diferencia_total > 0 ? '+' : ''}${batch.diferencia_total}`;
       document.getElementById('aj-detail-title').textContent = `INVENTARIO ${batch.id_inventario}`;
       document.getElementById('aj-detail-subtitle').textContent = `${fechaStr} • ${batch.motivo}`;
       document.getElementById('aj-detail-footer-meta').innerHTML = `<strong>${fechaStr}</strong> • Prod. con dif.: <strong>${batch.productos_con_diferencia} / ${batch.total_productos}</strong> • Dif. total: <strong>${difText}</strong>`;
